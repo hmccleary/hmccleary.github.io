@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repline opening trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet club room; the board does the talking, the panel is a scoresheet.
+   IDEA: a wooden tournament board beside a coach's scoresheet and a box of index cards (one per line).
+   PICTURE: the live board itself, large, in a walnut frame, with drawn arrows for the moves to learn.
+   COLOUR and TYPE: walnut band and frame, maple and walnut squares, cobalt for guidance; Archivo throughout.
+   LAYOUT: openings strip, then board left and scoresheet right; stacks to board, controls, sheet under 900px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#faf9f7,#12100e);--card:light-dark(#fff,#1c1916);--ink:light-dark(#1b1714,#f2ede7);--mute:light-dark(#6a6058,#a99f95);
+--rule:light-dark(#e7e1d9,#2f2a25);--soft:light-dark(#f3efe9,#262220);
+--wood:#2a1d14;--wood2:#3b2a1e;--lt:#ecdcbf;--dk:#b17f56;--frame:#2a1d14;--acc:light-dark(#2f5bea,#7b9bff);--accb:#2f5bea;--good:light-dark(#18864b,#4cc483);--bad:light-dark(#c93a2a,#ff7a66)}
+:root[data-board=blue]{--lt:#dee3e6;--dk:#8ca2ad;--frame:#2d3d49}
+:root[data-board=green]{--lt:#eeeed2;--dk:#769656;--frame:#2e3a26}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{background:var(--wood);color:#f4ead9;padding:12px max(3vw,16px)}
+.toprow{max-width:1760px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.01em}
+.brand svg{width:30px;height:30px}
+.brand small{font-weight:400;font-size:14px;color:#cdbda6}
+.due{margin-left:auto;background:#f4ead9;color:var(--wood);border:0;border-radius:999px;padding:9px 16px;font-weight:700;min-height:44px}
+.due[disabled]{opacity:.6;cursor:default}
+.side{grid-area:side;display:flex;flex-direction:column;gap:4px;position:sticky;top:16px}
+.side h3{margin:12px 0 4px;font-size:14px;font-weight:600;color:var(--mute)}
+.side h3:first-child{margin-top:0}
+.op{background:transparent;border:1px solid transparent;border-radius:10px;padding:10px 12px;text-align:left;min-height:44px;line-height:1.25;width:100%}
+.op b{display:block;font-weight:700;font-size:15px}
+.op span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.op .mini{display:flex;height:4px;border-radius:9px;overflow:hidden;background:var(--soft);margin-top:7px}
+.op .mini i{display:block}
+.op:hover{background:var(--soft)}
+.op[aria-pressed=true]{background:var(--card);border-color:var(--rule);box-shadow:inset 3px 0 0 var(--frame)}
+.app{max-width:1760px;margin:0 auto;padding:clamp(16px,2.5vw,32px) max(3vw,16px) 48px;display:grid;grid-template-columns:210px minmax(0,auto) minmax(300px,400px);grid-template-areas:"side stage sheet";gap:clamp(18px,2.5vw,36px);justify-content:center;align-items:start}
+.sheet{grid-area:sheet}
+.stage{grid-area:stage;width:clamp(320px,calc(100svh - 190px),760px);max-width:100%}
+.frame{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(6px,1vw,10px)}
+.grip{position:absolute;right:-7px;bottom:-7px;width:26px;height:26px;border-radius:50%;background:var(--card);border:1px solid var(--rule);box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:nwse-resize;touch-action:none;display:grid;place-items:center;z-index:6;padding:0}
+.grip svg{width:12px;height:12px;stroke:var(--mute)}
+.frame.noeval{grid-template-columns:minmax(0,1fr)}.frame.noeval .evalbar{display:none}
+.evalbar{position:relative;width:clamp(30px,3vw,36px);background:#3b3936;border-radius:3px;overflow:hidden}
+.evalbar .wfill{position:absolute;left:0;right:0;bottom:0;background:#f4f1ec;transition:height .45s ease}
+.evalbar.flip .wfill{bottom:auto;top:0}
+.evalbar .num{position:absolute;left:0;right:0;text-align:center;font:700 9.5px/1 Archivo,sans-serif;letter-spacing:-.03em;padding:4px 0;z-index:1;white-space:nowrap}
+.evalbar .num.w{bottom:0;color:#3b3936}.evalbar .num.b{top:0;color:#f4f1ec}
+.evalbar.flip .num.w{bottom:auto;top:0}.evalbar.flip .num.b{top:auto;bottom:0}
+.evalbar .mid{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:rgba(214,64,47,.7);z-index:1}
+.frame{background:var(--frame);padding:clamp(6px,1.3vw,12px);border-radius:12px;box-shadow:0 22px 44px -22px rgba(40,20,5,.7)}
+#board{position:relative;aspect-ratio:1;width:100%;container-type:inline-size;user-select:none;-webkit-user-select:none;touch-action:none;border-radius:3px;overflow:hidden}
+.sqs{position:absolute;inset:0;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr)}
+.sq{position:relative;background:var(--lt)}.sq.d{background:var(--dk)}
+.sq.last::after,.sq.sel::after,.sq.hint::after{content:"";position:absolute;inset:0}
+.sq.last::after{background:rgba(255,206,60,.45)}
+.sq.sel::after{background:rgba(47,91,234,.38)}
+.sq.hint::after{background:rgba(47,91,234,.22);box-shadow:inset 0 0 0 .6cqw var(--accb)}
+.sq.dot::before{content:"";position:absolute;left:37%;top:37%;width:26%;height:26%;border-radius:50%;background:rgba(25,18,12,.25);z-index:1}
+.sq.cap::before{content:"";position:absolute;inset:4%;border-radius:50%;box-shadow:inset 0 0 0 .8cqw rgba(25,18,12,.28);z-index:1}
+.flash{position:absolute;inset:0;z-index:2;animation:fl .7s ease-out forwards}
+.flash.bad{background:rgba(214,58,40,.7)}.flash.good{background:rgba(40,170,90,.45)}
+@keyframes fl{to{opacity:0}}
+.co{position:absolute;font:700 2cqw/1 Archivo,sans-serif;color:var(--dk);pointer-events:none}
+.sq.d .co{color:var(--lt)}
+.co.f{right:5%;bottom:5%}.co.r{left:5%;top:5%}
+.pcs{position:absolute;inset:0;pointer-events:none;z-index:3}
+.pc{position:absolute;left:0;top:0;width:12.5%;height:12.5%;display:grid;place-items:center;font-family:"Noto Sans Symbols 2","Segoe UI Symbol",sans-serif;font-size:10.2cqw;line-height:1;background:center/100% 100% no-repeat;transition:transform .2s ease;will-change:transform}
+.pc.img{color:transparent;-webkit-text-stroke:0;text-shadow:none;font-size:0}
+.pc.w{color:#fffaf1;-webkit-text-stroke:.36cqw #1d140e;paint-order:stroke fill}
+.pc.b{color:#20160f;-webkit-text-stroke:.2cqw #20160f}
+.pc.w,.pc.b{text-shadow:0 .5cqw .7cqw rgba(30,15,5,.28)}
+.pc.drag{transition:none;z-index:9}
+.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.draw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.draw .g{fill:rgba(21,120,27,.8)}.draw .r{fill:rgba(200,30,30,.8)}.draw .bl{fill:rgba(0,48,180,.8)}.draw .y{fill:rgba(230,160,0,.85)}
+.draw rect.g{fill:rgba(21,120,27,.45)}.draw rect.r{fill:rgba(200,30,30,.45)}.draw rect.bl{fill:rgba(0,48,180,.4)}.draw rect.y{fill:rgba(230,170,0,.5)}
+.draw .ghost{opacity:.55}
+.arrows .learn{fill:rgba(47,91,234,.78)}.arrows .hintA{fill:rgba(47,91,234,.62)}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.msg{flex:1 1 100%;margin:0;font-weight:600;font-size:17px;display:flex;align-items:center;gap:10px;min-height:44px}
+.msg i{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}
+.msg i.w{background:#fffaf1}.msg i.b{background:#20160f}
+.msg.good{color:var(--good)}.msg.bad{color:var(--bad)}
+.btn{border:1px solid var(--rule);background:var(--card);border-radius:10px;padding:9px 14px;min-height:44px;font-weight:600}
+.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--accb);border-color:var(--accb);color:#fff}
+.btn[disabled]{opacity:.45;cursor:default}
+.look{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:12px;font-size:15px}
+.look label{display:flex;align-items:center;gap:8px}
+.look select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:8px 10px;min-height:44px}
+.swatches{display:flex;gap:8px;align-items:center}
+.sw{width:44px;height:44px;border-radius:10px;border:2px solid var(--rule);padding:0;overflow:hidden;display:grid;grid-template:1fr 1fr/1fr 1fr}
+.sw i{display:block}.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+kbd{font:600 12px/1 Archivo,sans-serif;border:1px solid var(--rule);border-radius:4px;padding:2px 5px;color:var(--mute);margin-left:6px}
+.sheet{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px 20px}
+.meta{margin:0;color:var(--mute);font-size:14px}
+h1{font-size:clamp(24px,2.6vw,32px);line-height:1.08;margin:4px 0 12px;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.1;margin:0}
+.moves{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:2.4em 1fr 1fr;font-variant-numeric:tabular-nums;border-top:1px solid var(--rule)}
+.moves li{display:contents}
+.moves span{padding:5px 8px;border-bottom:1px solid var(--rule)}
+.moves .n{color:var(--mute);padding-left:0}
+.moves .me{font-weight:700}
+.moves .cur{background:var(--soft);border-radius:4px}
+.moves .wait{color:var(--mute)}
+.notes{margin:14px 0 0;padding:12px 14px;background:var(--soft);border-radius:10px}
+.result{margin:14px 0 0;font-weight:700}
+.opdesc{color:var(--mute);margin:6px 0 12px;font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.opdesc.open{display:block}
+.prog{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--soft)}
+.prog i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:8px 0 14px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.s-mastered{background:#18864b}.s-review{background:#2f5bea}.s-learning{background:#e0a020}.s-new{background:var(--rule)}
+.set{display:grid;gap:10px;margin-bottom:14px;font-size:15px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:8px 12px;min-height:40px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.chk{display:flex;gap:8px;align-items:center}
+.chk input{width:20px;height:20px;accent-color:var(--accb)}
+.lines{position:relative;list-style:none;margin:0;padding:0;max-height:420px;overflow-y:auto;border-top:1px solid var(--rule)}
+.lines button{width:100%;display:grid;grid-template-columns:12px 1.8em minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--rule);padding:9px 4px;min-height:44px;font-size:15px;line-height:1.3}
+.lines button:hover{background:var(--soft)}
+.lines button[aria-current=true]{background:var(--soft);font-weight:700}
+.lines .dot{width:10px;height:10px;border-radius:50%}
+.lines .num{color:var(--mute);font-variant-numeric:tabular-nums}
+.lines .when{font-size:13px;color:var(--mute);white-space:nowrap}
+.lines .when.now{color:var(--bad);font-weight:700}
+.foot{display:flex;gap:4px 14px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--mute)}
+.evinfo{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.credits summary{cursor:pointer;min-height:32px;display:inline-flex;align-items:center;text-decoration:underline}
+.credits[open]{flex-basis:100%}
+.link{background:none;border:0;padding:8px 0;text-decoration:underline;color:var(--mute);min-height:40px}
+@media(max-width:1180px){.app{grid-template-columns:200px minmax(0,auto);grid-template-areas:"side stage" "side sheet"}.sheet{max-width:680px}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);grid-template-areas:"side" "stage" "sheet"}.stage{width:100%;max-width:620px;margin:0 auto}.sheet{max-width:620px;width:100%;margin:0 auto}
+.side{position:static;flex-direction:row;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * max(3vw,16px));padding:0 max(3vw,16px) 4px}.side h3{display:none}.op{flex:none;width:auto;max-width:230px}}
+@media(max-width:600px){.brand small{display:none}.card{padding:16px}kbd{display:none}.btn{padding:9px 11px}}
+@media(prefers-reduced-motion:reduce){.pc{transition:none}.flash{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="toprow">
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="5" fill="#ecdcbf"/><path d="M2 16h14V2H7a5 5 0 0 0-5 5zM16 30h9a5 5 0 0 0 5-5v-9H16z" fill="#b17f56"/><path d="M9 23l14-14m0 0h-8m8 0v8" stroke="#2f5bea" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Repline <small>Opening line trainer</small></div>
+    <button class="due" id="dueAll" type="button" title="Pick the best line to practise next, from any opening">Keep practising</button>
+  </div>
+</header>
+<main class="app">
+  <nav class="side" id="ops" aria-label="Openings"></nav>
+  <section class="stage" aria-label="Board">
+    <div class="frame" id="frame"><div class="evalbar" id="evalbar" title="Stockfish evaluation" aria-label="Engine evaluation"><div class="wfill" id="wfill" style="height:50%"></div><div class="mid"></div><span class="num w" id="evNum"></span></div><div id="board"><div class="sqs" id="sqs"></div><div class="pcs" id="pcs"></div><svg class="arrows" id="arrows" viewBox="0 0 8 8" aria-hidden="true"></svg><svg class="draw" id="draw" viewBox="0 0 8 8" aria-hidden="true"></svg></div><button class="grip" id="grip" type="button" aria-label="Resize board (drag, or use arrow keys; double-click to reset)" title="Drag to resize the board. Double-click to reset."><svg viewBox="0 0 12 12" fill="none" stroke-width="1.6" stroke-linecap="round"><path d="M11 5v6H5M11 11 1 1M1 7V1h6"/></svg></button></div>
+    <div class="bar">
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      <button class="btn" id="hint" type="button">Hint<kbd>H</kbd></button>
+      <button class="btn" id="restart" type="button">Restart<kbd>R</kbd></button>
+      <button class="btn" id="flip" type="button" aria-label="Flip board">Flip</button>
+      <button class="btn pri" id="next" type="button">Next line<kbd>N</kbd></button>
+    </div>
+    <div class="look">
+      <label>Pieces <select id="pieceSel"></select></label>
+      <label class="chk"><input type="checkbox" id="evalChk"> Eval bar <small id="evInfo" class="evinfo"></small></label>
+      <div class="swatches" role="group" aria-label="Board colour">Board <span id="boardSw" class="swatches"></span></div>
+    </div>
+  </section>
+  <div class="sheet">
+    <section class="card" aria-labelledby="lineName">
+      <p class="meta" id="lineMeta"></p>
+      <h1 id="lineName"></h1>
+      <ol class="moves" id="moves"></ol>
+      <p class="result" id="result" hidden></p>
+      <p class="notes" id="notes" hidden></p>
+    </section>
+    <section class="card opcard" aria-labelledby="opName">
+      <h2 id="opName"></h2>
+      <p class="opdesc" id="opDesc"></p>
+      <div class="prog" id="prog"></div>
+      <div class="legend" id="legend"></div>
+      <div class="set">
+        <div>Show the moves with arrows:<br>
+          <span class="seg" id="showSeg"><button type="button" data-v="new">On new lines</button><button type="button" data-v="always">Always</button><button type="button" data-v="never">Never</button></span></div>
+        <label class="chk"><input type="checkbox" id="skip"> Auto-play the opening's shared first moves</label>
+      </div>
+      <ul class="lines" id="lines"></ul>
+      <div class="foot" id="foot"></div>
+    </section>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="pieces.js"></script>
+<script>
+{
+const D = window.REPLINE_DATA || [];
+const PIECES = window.REPLINE_PIECES || {};
+const SETS = [["cburnett","Classic (cburnett)"],["merida","Merida"],["alpha","Alpha"],["california","California"],["maestro","Maestro"]].filter(s => PIECES[s[0]]);
+const BOARDS = [["brown","Brown","#ecdcbf","#b17f56"],["blue","Blue","#dee3e6","#8ca2ad"],["green","Green","#eeeed2","#769656"]];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const FILES = "abcdefgh";
+const sqName = i => FILES[i % 8] + (Math.floor(i / 8) + 1);
+const sqIdx = n => FILES.indexOf(n[0]) + (Number(n[1]) - 1) * 8;
+const GLYPH = {k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
+const MIN = 6e4, DAY = 864e5;
+const INTERVALS = [5*MIN, DAY, 3*DAY, 7*DAY, 14*DAY, 30*DAY, 60*DAY];
+const STATUS = {new:"New", learning:"Learning", review:"Reviewing", mastered:"Mastered"};
+
+/* ---------- saved progress (this browser only) ---------- */
+const KEY = "repline.v1";
+let store = {progress:{}, settings:{opening:D[0] && D[0].id, show:"new", skip:false, pieces:"cburnett", board:"brown", eval:true}};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.progress) store = {progress:s.progress, settings:{...store.settings, ...s.settings}}; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+const rec = id => store.progress[id];
+const statusOf = id => { const r = rec(id); if (!r) return "new"; if (r.box >= 4) return "mastered"; if (r.box === 0) return "learning"; return "review"; };
+const isDue = id => { const r = rec(id); return !!r && r.due <= Date.now(); };
+const until = ms => { if (ms <= 0) return "now"; const m = Math.round(ms / MIN); if (m < 60) return m + " min"; const h = Math.round(ms / 36e5); if (h < 24) return h + " h"; return Math.round(ms / DAY) + " d"; };
+const untilWords = ms => { const m = Math.round(ms / MIN); if (m < 60) return "in about " + m + " minutes"; const d = Math.round(ms / DAY); return d <= 1 ? "tomorrow" : "in " + d + " days"; };
+
+/* ---------- position ---------- */
+let pieces = [], nextId = 0, turn = "w", ep = -1, lastMove = null;
+function setup() {
+  pieces = []; nextId = 0; turn = "w"; ep = -1; lastMove = null;
+  const back = "rnbqkbnr";
+  for (let f = 0; f < 8; f++) { add("w", back[f], f); add("w", "p", 8 + f); add("b", "p", 48 + f); add("b", back[f], 56 + f); }
+}
+function add(c, t, sq) { pieces.push({id:nextId++, c, t, sq}); }
+const at = sq => pieces.find(p => p.sq === sq);
+function applyUci(u) {
+  const from = sqIdx(u.slice(0, 2)), to = sqIdx(u.slice(2, 4)), pr = u[4];
+  const p = at(from); if (!p) return;
+  const cap = at(to);
+  if (cap) pieces = pieces.filter(x => x !== cap);
+  else if (p.t === "p" && to % 8 !== from % 8) { const c = at(to + (p.c === "w" ? -8 : 8)); if (c) pieces = pieces.filter(x => x !== c); }
+  if (p.t === "k" && Math.abs(to - from) === 2) { const r = at(to > from ? from + 3 : from - 4); if (r) { r.sq = to > from ? from + 1 : from - 1; r.moved = true; } }
+  ep = p.t === "p" && Math.abs(to - from) === 16 ? (from + to) / 2 : -1;
+  p.sq = to; p.moved = true; if (pr) p.t = pr;
+  turn = turn === "w" ? "b" : "w"; lastMove = [from, to];
+}
+// Pseudo-legal targets: enough to ignore impossible drops without counting them as mistakes.
+function targets(from) {
+  const p = at(from); if (!p) return [];
+  const f = from % 8, r = from >> 3, out = [];
+  const inb = (a, b) => a >= 0 && a < 8 && b >= 0 && b < 8;
+  const step = (a, b) => { if (!inb(a, b)) return false; const q = at(b * 8 + a); if (!q) { out.push(b * 8 + a); return true; } if (q.c !== p.c) out.push(b * 8 + a); return false; };
+  if (p.t === "p") {
+    const d = p.c === "w" ? 1 : -1, start = p.c === "w" ? 1 : 6;
+    if (inb(f, r + d) && !at((r + d) * 8 + f)) { out.push((r + d) * 8 + f); if (r === start && !at((r + 2 * d) * 8 + f)) out.push((r + 2 * d) * 8 + f); }
+    for (const df of [-1, 1]) { const a = f + df, b = r + d; if (!inb(a, b)) continue; const s = b * 8 + a, q = at(s); if ((q && q.c !== p.c) || s === ep) out.push(s); }
+  } else if (p.t === "n" || p.t === "k") {
+    const offs = p.t === "n" ? [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]] : [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+    for (const [a, b] of offs) step(f + a, r + b);
+    if (p.t === "k" && f === 4 && r === (p.c === "w" ? 0 : 7)) {
+      const h = r * 8, rk = at(h + 7), rq = at(h);
+      if (rk && rk.t === "r" && rk.c === p.c && !at(h + 5) && !at(h + 6)) out.push(h + 6);
+      if (rq && rq.t === "r" && rq.c === p.c && !at(h + 1) && !at(h + 2) && !at(h + 3)) out.push(h + 2);
+    }
+  } else {
+    const dirs = [];
+    if (p.t !== "b") dirs.push([1,0],[-1,0],[0,1],[0,-1]);
+    if (p.t !== "r") dirs.push([1,1],[1,-1],[-1,1],[-1,-1]);
+    for (const [a, b] of dirs) { let k = 1; while (step(f + a * k, r + b * k)) k++; }
+  }
+  return out;
+}
+
+/* ---------- session state ---------- */
+let opening = null, line = null, ply = 0, flipped = false, gen = 0, sel = null, hintLevel = 0, mistakes = 0, hinted = false;
+let showArrows = false, learnUsed = false, done = false, busy = false, outcome = null, confirmReset = false;
+const userColor = () => opening.side === "white" ? "w" : "b";
+const canMove = () => !done && !busy && turn === userColor();
+const disp = sq => { const f = sq % 8, r = sq >> 3; return flipped ? [7 - f, r] : [f, 7 - r]; };
+
+/* ---------- board drawing ---------- */
+const boardEl = $("#board"), sqEls = new Array(64), pieceEls = new Map();
+function buildSquares() {
+  const g = $("#sqs"); g.innerHTML = "";
+  for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
+    const f = flipped ? 7 - col : col, r = flipped ? row : 7 - row, sq = r * 8 + f;
+    const el = document.createElement("div");
+    el.className = "sq" + ((f + r) % 2 === 0 ? " d" : "");
+    if (row === 7) el.insertAdjacentHTML("beforeend", `<span class="co f">${FILES[f]}</span>`);
+    if (col === 0) el.insertAdjacentHTML("beforeend", `<span class="co r">${r + 1}</span>`);
+    sqEls[sq] = el; g.appendChild(el);
+  }
+}
+function drawPieces() {
+  const layer = $("#pcs"), live = new Set();
+  for (const p of pieces) {
+    live.add(p.id);
+    let el = pieceEls.get(p.id);
+    if (!el) { el = document.createElement("div"); layer.appendChild(el); pieceEls.set(p.id, el); }
+    const drag = el.classList.contains("drag");
+    el.className = "pc " + p.c + (drag ? " drag" : "");
+    const set = PIECES[store.settings.pieces] || (SETS[0] && PIECES[SETS[0][0]]);
+    if (set) { el.classList.add("img"); el.style.backgroundImage = `url("${set[p.c + p.t.toUpperCase()]}")`; el.textContent = ""; }
+    else el.textContent = GLYPH[p.t] + "\uFE0E";
+    const [x, y] = disp(p.sq);
+    el.style.transform = `translate(${x * 100}%,${y * 100}%)`;
+  }
+  for (const [id, el] of pieceEls) if (!live.has(id)) { el.remove(); pieceEls.delete(id); }
+}
+function clearPieces() { for (const el of pieceEls.values()) el.remove(); pieceEls.clear(); }
+const expected = () => line.uci[ply];
+function drawMarks() {
+  sqEls.forEach(el => el.classList.remove("last", "sel", "hint", "dot", "cap"));
+  if (lastMove) lastMove.forEach(s => sqEls[s].classList.add("last"));
+  const exp = !done && turn === userColor() && ply < line.uci.length ? expected() : null;
+  if (exp && hintLevel >= 1) sqEls[sqIdx(exp.slice(0, 2))].classList.add("hint");
+  if (sel !== null) { sqEls[sel].classList.add("sel"); for (const t of targets(sel)) sqEls[t].classList.add(at(t) ? "cap" : "dot"); }
+  let svg = "";
+  if (exp && (showArrows || hintLevel >= 2)) { svg = arrow(sqIdx(exp.slice(0, 2)), sqIdx(exp.slice(2, 4)), showArrows ? "learn" : "hintA"); if (showArrows) learnUsed = true; }
+  $("#arrows").innerHTML = svg;
+}
+function arrow(from, to, cls) {
+  const [x1, y1] = disp(from), [x2, y2] = disp(to);
+  const ax = x1 + .5, ay = y1 + .5, bx = x2 + .5, by = y2 + .5, L = Math.hypot(bx - ax, by - ay);
+  const ux = (bx - ax) / L, uy = (by - ay) / L, nx = -uy, ny = ux, w = .09, hw = .26, hl = .42;
+  const sx = ax + ux * .18, sy = ay + uy * .18, ex = bx - ux * hl, ey = by - uy * hl, tx = bx - ux * .06, ty = by - uy * .06;
+  const pts = [[sx + nx * w, sy + ny * w], [ex + nx * w, ey + ny * w], [ex + nx * hw, ey + ny * hw], [tx, ty], [ex - nx * hw, ey - ny * hw], [ex - nx * w, ey - ny * w], [sx - nx * w, sy - ny * w]];
+  return `<polygon class="${cls}" points="${pts.map(p => p.map(v => v.toFixed(3)).join(",")).join(" ")}"/>`;
+}
+function flash(sq, kind) {
+  const el = document.createElement("div"); el.className = "flash " + kind;
+  sqEls[sq].appendChild(el); setTimeout(() => el.remove(), 750);
+}
+
+/* ---------- scoresheet ---------- */
+function setMsg(kind, text) {
+  const m = $("#msg"); m.className = "msg " + (kind || "");
+  m.innerHTML = (kind === "turn" ? `<i class="${userColor()}"></i>` : "") + esc(text);
+}
+function drawMoves() {
+  const userWhite = opening.side === "white", rows = [];
+  const shown = line.san.slice(0, ply), total = Math.ceil((done ? ply : ply + 1) / 2);
+  for (let i = 0; i < total; i++) {
+    const cell = j => {
+      if (j < shown.length) { const mine = (j % 2 === 0) === userWhite; return `<span class="${mine ? "me" : ""}${j === ply - 1 ? " cur" : ""}">${esc(shown[j])}</span>`; }
+      if (j === ply && !done) return `<span class="wait">…</span>`;
+      return "<span></span>";
+    };
+    rows.push(`<li><span class="n">${i + 1}.</span>${cell(2 * i)}${cell(2 * i + 1)}</li>`);
+  }
+  $("#moves").innerHTML = rows.join("");
+}
+function drawLineCard() {
+  const idx = opening.lines.indexOf(line) + 1, st = statusOf(line.id);
+  $("#lineMeta").textContent = `Line ${idx} of ${opening.lines.length} · you play ${opening.side} · ${STATUS[st]}`;
+  $("#lineName").textContent = line.name;
+  drawMoves();
+  const res = $("#result"), notes = $("#notes");
+  res.hidden = notes.hidden = !done;
+  if (done) {
+    const r = rec(line.id), when = r ? untilWords(r.due - Date.now()) : "";
+    res.textContent = outcome === "clean" ? `Clean run. You'll see it again ${when}.`
+      : outcome === "learned" ? `Line learned. Try it from memory ${when}.`
+      : `Finished with ${mistakes} mistake${mistakes === 1 ? "" : "s"}${hinted && !mistakes ? " (hint used)" : ""}. You'll get another go ${when}.`;
+    res.style.color = outcome === "clean" ? "var(--good)" : outcome === "lapse" ? "var(--bad)" : "";
+    notes.textContent = line.notes || "";
+    notes.hidden = !line.notes;
+  }
+  if (typeof fitLines === "function") fitLines();
+}
+// Keep the line list ending level with the bottom of the board when the panel sits beside it.
+function fitLines() {
+  const L = $("#lines");
+  if (window.innerWidth <= 1180) { L.style.maxHeight = ""; return; }
+  const fr = $(".stage").getBoundingClientRect(), top = L.getBoundingClientRect().top, foot = $("#foot").getBoundingClientRect().height + 14 + 17;
+  L.style.maxHeight = Math.max(170, fr.bottom - top - foot) + "px";
+}
+window.addEventListener("resize", fitLines);
+function drawOpening() {
+  $("#opName").textContent = `${opening.name} (${opening.side}, ${opening.eco})`;
+  $("#opDesc").textContent = opening.desc;
+  const counts = {mastered:0, review:0, learning:0, new:0};
+  opening.lines.forEach(l => counts[statusOf(l.id)]++);
+  const n = opening.lines.length;
+  $("#prog").innerHTML = ["mastered", "review", "learning"].map(k => `<i class="s-${k}" style="width:${counts[k] / n * 100}%"></i>`).join("");
+  $("#legend").innerHTML = Object.keys(counts).map(k => `<span><b class="s-${k}"></b>${counts[k]} ${STATUS[k].toLowerCase()}</span>`).join("");
+  const now = Date.now();
+  $("#lines").innerHTML = opening.lines.map((l, i) => {
+    const st = statusOf(l.id);
+    return `<li><button type="button" data-line="${i}" ${l === line ? 'aria-current="true"' : ""}><span class="dot s-${st}" title="${STATUS[st]}"></span><span class="num">${i + 1}</span><span>${esc(l.name)}</span><span></span></button></li>`;
+  }).join("");
+  const list = $("#lines"), cur = list.querySelector("[aria-current]");
+  if (cur) { const t = cur.offsetTop; if (t < list.scrollTop || t > list.scrollTop + list.clientHeight - 50) list.scrollTop = t - 60; }
+  $("#foot").innerHTML = confirmReset
+    ? `Reset all progress for ${esc(opening.name)}? <button class="btn" type="button" id="resetYes">Yes, reset</button><button class="btn" type="button" id="resetNo">Cancel</button>`
+    : `Saved in this browser. <button class="link" type="button" id="resetAsk">Reset this opening</button>`;
+  $("#foot").insertAdjacentHTML("beforeend", `<details class="credits"><summary>Credits</summary>Evaluation by Stockfish 19 Lite (GPL, via the stockfish.js project by Nathan Rugg), running in your browser. Piece sets from the Lichess project: cburnett (Colin M.L. Burnett), Merida (Armando Hernandez Marroquin), Alpha (Eric Bentzen), California (Jerry S.), Maestro (sadsnake1).</details>`);
+  fitLines();
+  document.querySelectorAll("#showSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === store.settings.show)));
+  $("#skip").checked = !!store.settings.skip;
+}
+function drawOps() {
+  const item = (o, i) => {
+    const n = o.lines.length, c = {mastered:0, review:0, learning:0, new:0};
+    o.lines.forEach(l => c[statusOf(l.id)]++);
+    const mini = ["mastered", "review", "learning"].map(k => `<i class="s-${k}" style="width:${c[k] / n * 100}%"></i>`).join("");
+    return `<button class="op" type="button" data-op="${i}" aria-pressed="${o === opening}"><b>${esc(o.name)}</b><span>${o.side === "white" ? "White" : "Black"} · ${n} lines</span><span class="mini">${mini}</span></button>`;
+  };
+  const group = side => D.map((o, i) => o.side === side ? item(o, i) : "").join("");
+  $("#ops").innerHTML = `<h3>You play White</h3>${group("white")}<h3>You play Black</h3>${group("black")}`;
+}
+function render() {
+  drawPieces(); drawMarks(); drawLineCard();
+  $("#hint").disabled = !canMove();
+  requestEval();
+}
+function renderAll() { render(); drawOpening(); drawOps(); }
+
+/* ---------- training flow ---------- */
+function startLine(l, op) {
+  gen++; opening = op; line = l; store.settings.opening = op.id; save();
+  setup(); ply = 0; sel = null; hintLevel = 0; mistakes = 0; hinted = false; done = false; busy = false; outcome = null; learnUsed = false; confirmReset = false;
+  const st = statusOf(l.id);
+  showArrows = store.settings.show === "always" || (store.settings.show === "new" && st === "new");
+  flipped = op.side === "black";
+  buildSquares(); clearPieces(); shapes = []; drawShapes();
+  if (store.settings.skip) {
+    let k = 0; while (k < op.root.length && k < l.san.length && l.san[k] === op.root[k]) k++;
+    const userTurnAt = i => (i % 2 === 0) === (op.side === "white");
+    while (k > 0 && !l.uci.some((_, i) => i >= k && userTurnAt(i))) k--;
+    for (let i = 0; i < k; i++) applyUci(l.uci[i]);
+    ply = k;
+  }
+  renderAll(); proceed();
+}
+function proceed() {
+  if (ply >= line.uci.length) return finish();
+  if (turn !== userColor()) {
+    const g = gen; busy = true; render();
+    if (!$("#msg").classList.contains("good")) setMsg("", "Opponent to move…");
+    setTimeout(() => { if (g !== gen) return; applyUci(line.uci[ply]); ply++; busy = false; proceed(); }, ply === 0 ? 600 : 450);
+  } else {
+    hintLevel = 0; render();
+    setMsg("turn", showArrows ? "Your move. Follow the arrow." : "Your move.");
+  }
+}
+function attempt(from, to) {
+  if (!canMove()) return false;
+  const exp = expected();
+  if (exp.slice(0, 4) === sqName(from) + sqName(to)) {
+    applyUci(exp); ply++; sel = null; render(); flash(to, "good"); setMsg("good", "Correct.");
+    proceed(); return true;
+  }
+  mistakes++; hintLevel = Math.min(2, hintLevel + 1); sel = null;
+  flash(to, "bad"); render();
+  setMsg("bad", hintLevel >= 2 ? "Not this line. The arrow shows the move." : "Not this line. The piece to move is highlighted.");
+  return false;
+}
+function finish() {
+  done = true; busy = false;
+  const id = line.id, r = rec(id), now = Date.now(), reps = (r ? r.reps : 0) + 1, lapses = r ? r.lapses : 0;
+  if (learnUsed) {
+    outcome = "learned";
+    if (!r || r.box === 0) store.progress[id] = {box:0, due:now + INTERVALS[0], reps, lapses, last:now};
+    else { r.reps = reps; r.last = now; }
+  } else if (!mistakes && !hinted) {
+    outcome = "clean"; const box = Math.min(6, (r ? r.box : 0) + 1);
+    store.progress[id] = {box, due:now + INTERVALS[box], reps, lapses, last:now};
+  } else {
+    outcome = "lapse"; store.progress[id] = {box:0, due:now + INTERVALS[0], reps, lapses:lapses + 1, last:now};
+  }
+  save(); sel = null; renderAll();
+  setMsg(outcome === "lapse" ? "bad" : "good", "Line complete.");
+  $("#next").focus({preventScroll:true});
+}
+function pickNext(op, exclude) {
+  const pool = op.lines.length > 1 ? op.lines.filter(l => l !== exclude) : op.lines;
+  const due = pool.filter(l => isDue(l.id)).sort((a, b) => rec(a.id).due - rec(b.id).due);
+  if (due.length) return due[0];
+  const fresh = pool.find(l => !rec(l.id)); if (fresh) return fresh;
+  return pool.slice().sort((a, b) => rec(a.id).due - rec(b.id).due)[0];
+}
+function reviewAllDue() {
+  let best = null, bestOp = null;
+  for (const o of D) for (const l of o.lines) if (isDue(l.id) && (!best || rec(l.id).due < rec(best.id).due)) { best = l; bestOp = o; }
+  if (best) startLine(best, bestOp); else doNext();
+}
+
+/* ---------- input ---------- */
+let drag = null;
+function sqFromPoint(x, y) {
+  const r = boardEl.getBoundingClientRect();
+  const c = Math.floor((x - r.left) / r.width * 8), w = Math.floor((y - r.top) / r.height * 8);
+  if (c < 0 || c > 7 || w < 0 || w > 7) return -1;
+  return (flipped ? w : 7 - w) * 8 + (flipped ? 7 - c : c);
+}
+function tryMove(from, to) {
+  if (!targets(from).includes(to)) { sel = null; drawMarks(); return false; }
+  return attempt(from, to);
+}
+/* right-click drawing: drag for an arrow, click for a square. Shift = red, Alt = blue, Shift+Alt = yellow */
+let shapes = [], rdrag = null;
+const shapeColor = e => e.shiftKey && e.altKey ? "y" : e.shiftKey ? "r" : (e.altKey || e.ctrlKey || e.metaKey) ? "bl" : "g";
+function drawShapes(extra) {
+  const all = extra ? shapes.concat([extra]) : shapes;
+  $("#draw").innerHTML = all.map(sh => {
+    if (sh.from === sh.to) { const [x, y] = disp(sh.from); return `<rect class="${sh.c}${sh.ghost ? " ghost" : ""}" x="${x}" y="${y}" width="1" height="1"/>`; }
+    return arrow(sh.from, sh.to, sh.c + (sh.ghost ? " ghost" : ""));
+  }).join("");
+}
+function clearShapes() { if (shapes.length) { shapes = []; drawShapes(); } }
+boardEl.addEventListener("contextmenu", e => e.preventDefault());
+boardEl.addEventListener("pointerdown", e => {
+  if (e.button !== 2) return;
+  const s = sqFromPoint(e.clientX, e.clientY); if (s < 0) return;
+  e.preventDefault(); rdrag = {from:s, c:shapeColor(e)};
+  try { boardEl.setPointerCapture(e.pointerId); } catch (err) {}
+});
+boardEl.addEventListener("pointermove", e => {
+  if (!rdrag) return;
+  const s = sqFromPoint(e.clientX, e.clientY);
+  drawShapes(s >= 0 && s !== rdrag.from ? {from:rdrag.from, to:s, c:rdrag.c, ghost:true} : null);
+});
+boardEl.addEventListener("pointerup", e => {
+  if (!rdrag || e.button !== 2) return;
+  const s = sqFromPoint(e.clientX, e.clientY), d = rdrag; rdrag = null;
+  if (s >= 0) {
+    const i = shapes.findIndex(sh => sh.from === d.from && sh.to === s);
+    if (i >= 0 && shapes[i].c === d.c) shapes.splice(i, 1);
+    else { if (i >= 0) shapes.splice(i, 1); shapes.push({from:d.from, to:s, c:d.c}); }
+  }
+  drawShapes();
+});
+boardEl.addEventListener("pointerdown", e => {
+  if (e.button > 0 || !line) return;
+  clearShapes();
+  const s = sqFromPoint(e.clientX, e.clientY); if (s < 0) return;
+  const p = at(s), mine = p && p.c === userColor() && canMove();
+  if (!mine) { if (sel !== null) tryMove(sel, s); else { sel = null; drawMarks(); } return; }
+  e.preventDefault();
+  const wasSel = sel === s; sel = s; drawMarks();
+  drag = {sq:s, el:pieceEls.get(p.id), x:e.clientX, y:e.clientY, moved:false, wasSel};
+  try { boardEl.setPointerCapture(e.pointerId); } catch (err) {}
+});
+boardEl.addEventListener("pointermove", e => {
+  if (!drag) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
+  drag.moved = true; drag.el.classList.add("drag");
+  const r = boardEl.getBoundingClientRect(), z = r.width / 8;
+  drag.el.style.transform = `translate(${e.clientX - r.left - z / 2}px,${e.clientY - r.top - z / 2}px)`;
+});
+function endDrag(e, cancel) {
+  if (!drag) return; const d = drag; drag = null;
+  if (!d.moved) { if (d.wasSel) { sel = null; drawMarks(); } return; }
+  const s = cancel ? -1 : sqFromPoint(e.clientX, e.clientY);
+  const ok = s >= 0 && s !== d.sq ? tryMove(d.sq, s) : false;
+  if (!ok) { d.el.classList.remove("drag"); drawPieces(); if (s === d.sq) { sel = d.sq; drawMarks(); } }
+  else requestAnimationFrame(() => d.el.classList.remove("drag"));
+}
+boardEl.addEventListener("pointerup", e => { if (e.button !== 2) endDrag(e, false); });
+boardEl.addEventListener("pointercancel", e => endDrag(e, true));
+
+const doHint = () => { if (!canMove()) return; hintLevel = Math.min(2, hintLevel + 1); hinted = true; drawMarks(); setMsg("turn", hintLevel >= 2 ? "Play the arrow move." : "Move the highlighted piece."); };
+const doNext = () => startLine(pickNext(opening, line), opening);
+$("#hint").addEventListener("click", doHint);
+$("#restart").addEventListener("click", () => startLine(line, opening));
+$("#next").addEventListener("click", doNext);
+$("#flip").addEventListener("click", () => { flipped = !flipped; buildSquares(); clearPieces(); render(); drawShapes(); });
+$("#dueAll").addEventListener("click", reviewAllDue);
+$("#ops").addEventListener("click", e => { const b = e.target.closest("[data-op]"); if (!b) return; const o = D[+b.dataset.op]; startLine(pickNext(o), o); });
+$("#lines").addEventListener("click", e => { const b = e.target.closest("[data-line]"); if (b) startLine(opening.lines[+b.dataset.line], opening); });
+$("#showSeg").addEventListener("click", e => {
+  const b = e.target.closest("[data-v]"); if (!b) return;
+  store.settings.show = b.dataset.v; save();
+  if (!done) { showArrows = b.dataset.v === "always" || (b.dataset.v === "new" && statusOf(line.id) === "new"); drawMarks(); if (canMove()) setMsg("turn", showArrows ? "Your move. Follow the arrow." : "Your move."); }
+  drawOpening();
+});
+/* ---------- engine evaluation (Stockfish 19 Lite, falls back to Stockfish 10 asm.js) ---------- */
+function fen() {
+  const rows = [];
+  for (let r = 7; r >= 0; r--) { let s = "", e = 0; for (let f = 0; f < 8; f++) { const p = at(r * 8 + f); if (!p) { e++; continue; } if (e) { s += e; e = 0; } s += p.c === "w" ? p.t.toUpperCase() : p.t; } rows.push(s + (e || "")); }
+  const ok = (sq, c, t) => { const p = at(sq); return p && p.c === c && p.t === t && !p.moved; };
+  let cs = "";
+  if (ok(4, "w", "k")) { if (ok(7, "w", "r")) cs += "K"; if (ok(0, "w", "r")) cs += "Q"; }
+  if (ok(60, "b", "k")) { if (ok(63, "b", "r")) cs += "k"; if (ok(56, "b", "r")) cs += "q"; }
+  return `${rows.join("/")} ${turn} ${cs || "-"} ${ep >= 0 ? sqName(ep) : "-"} 0 ${Math.floor(ply / 2) + 1}`;
+}
+let engName = "", eng = null, engReady = false, engFailed = false, searching = false, pending = null, evalFen = "", evalTurn = "w";
+function startEngine(kind) {
+  engReady = false;
+  engName = kind === "wasm" ? "Stockfish 19 Lite" : "Stockfish 10 (slow fallback)";
+  try { eng = new Worker(kind === "wasm" ? "engine/stockfish-19-lite-single.js" : "engine/stockfish.asm.js"); }
+  catch (e) { return kind === "wasm" ? startEngine("asm") : engineFail(); }
+  const fallback = () => { clearTimeout(timer); if (engReady) return; try { eng.terminate(); } catch (e) {} eng = null; kind === "wasm" && typeof WebAssembly !== "undefined" ? startEngine("asm") : engineFail(); };
+  const timer = setTimeout(fallback, 8000);
+  eng.onerror = fallback;
+  eng.onmessage = e => {
+    const s = typeof e.data === "string" ? e.data : "";
+    if (s === "uciok") { clearTimeout(timer); engReady = true; eng.postMessage("setoption name Hash value 64"); evalFen = ""; requestEval(); }
+    else if (s.startsWith("bestmove")) { searching = false; if (pending) { const f = pending; pending = null; search(f); } }
+    else if (s.startsWith("info") && searching && !pending) {
+      const m = s.match(/score (cp|mate) (-?\d+)/); if (!m || / (lower|upper)bound/.test(s)) return;
+      const sign = evalTurn === "w" ? 1 : -1, v = +m[2], dm = s.match(/ depth (\d+)/);
+      $("#evInfo").textContent = `${engName} · depth ${dm ? dm[1] : "?"}`;
+      if (m[1] === "cp") showEval(v * sign, null);
+      else showEval(null, v === 0 ? (evalTurn === "w" ? -0.0001 : 0.0001) : v * sign);
+    }
+  };
+  eng.postMessage("uci");
+}
+function engineFail() { engFailed = true; $("#evNum").textContent = "–"; $("#evalbar").title = "The engine could not start in this browser"; }
+function showEval(cp, mate) {
+  let pct, txt, white;
+  if (mate !== null) { white = mate > 0; pct = white ? 100 : 0; txt = Math.abs(mate) < 1 ? "#" : (white ? "+" : "\u2212") + "M" + Math.abs(mate); }
+  else { white = cp >= 0; pct = 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1); txt = (cp >= 0 ? "+" : "\u2212") + (Math.abs(cp) / 100).toFixed(2); }
+  $("#wfill").style.height = pct + "%";
+  const n = $("#evNum"); n.textContent = txt; n.className = "num " + (white ? "w" : "b");
+  $("#evalbar").setAttribute("aria-label", `Engine evaluation ${txt}`);
+}
+function requestEval() {
+  $("#evalbar").classList.toggle("flip", flipped);
+  if (!store.settings.eval || !line) return;
+  if (!eng && !engFailed) { startEngine("wasm"); return; }
+  if (!engReady) return;
+  const f = fen(); if (f === evalFen) return; evalFen = f;
+  if (searching) { if (!pending) eng.postMessage("stop"); pending = f; } else search(f);
+}
+function search(f) { evalTurn = f.split(" ")[1]; searching = true; eng.postMessage("position fen " + f); eng.postMessage("go depth 22 movetime 6000"); }
+function drawLook() {
+  if (!SETS.some(s => s[0] === store.settings.pieces) && SETS.length) store.settings.pieces = SETS[0][0];
+  if (!BOARDS.some(b => b[0] === store.settings.board)) store.settings.board = "brown";
+  $("#pieceSel").innerHTML = SETS.map(([v, n]) => `<option value="${v}"${v === store.settings.pieces ? " selected" : ""}>${n}</option>`).join("");
+  $("#boardSw").innerHTML = BOARDS.map(([v, n, a, b]) => `<button type="button" class="sw" data-b="${v}" aria-label="${n} board" title="${n}" aria-pressed="${v === store.settings.board}"><i style="background:${a}"></i><i style="background:${b}"></i><i style="background:${b}"></i><i style="background:${a}"></i></button>`).join("");
+  document.documentElement.dataset.board = store.settings.board;
+  $("#evalChk").checked = !!store.settings.eval;
+  $("#frame").classList.toggle("noeval", !store.settings.eval);
+}
+$("#evalChk").addEventListener("change", e => { store.settings.eval = e.target.checked; save(); drawLook(); evalFen = ""; requestEval(); });
+$("#pieceSel").addEventListener("change", e => { store.settings.pieces = e.target.value; save(); drawPieces(); });
+$("#boardSw").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (!b) return; store.settings.board = b.dataset.b; save(); drawLook(); });
+drawLook();
+const stage = $(".stage"), MINW = 300;
+const maxW = () => Math.max(MINW, Math.min(1100, document.documentElement.clientWidth - 32));
+function setBoardW(w, persist) {
+  if (w == null) { stage.style.width = ""; if (persist) { delete store.settings.boardW; save(); } return; }
+  w = Math.round(Math.max(MINW, Math.min(maxW(), w))); stage.style.width = w + "px";
+  if (persist) { store.settings.boardW = w; save(); }
+}
+if (store.settings.boardW) setBoardW(store.settings.boardW);
+let rs = null;
+$("#grip").addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); rs = {x:e.clientX, y:e.clientY, w:stage.getBoundingClientRect().width}; e.target.setPointerCapture(e.pointerId); });
+$("#grip").addEventListener("pointermove", e => { if (rs) setBoardW(rs.w + Math.max(e.clientX - rs.x, e.clientY - rs.y)); });
+$("#grip").addEventListener("pointerup", () => { if (rs) { rs = null; setBoardW(stage.getBoundingClientRect().width, true); } });
+$("#grip").addEventListener("dblclick", () => setBoardW(null, true));
+$("#grip").addEventListener("keydown", e => {
+  const d = {ArrowRight:20, ArrowUp:20, ArrowLeft:-20, ArrowDown:-20}[e.key];
+  if (d) { e.preventDefault(); setBoardW(stage.getBoundingClientRect().width + d, true); }
+});
+const frameRO = new ResizeObserver(() => fitLines());
+frameRO.observe($(".stage"));
+$("#opDesc").addEventListener("click", e => { e.currentTarget.classList.toggle("open"); fitLines(); });
+$("#skip").addEventListener("change", e => { store.settings.skip = e.target.checked; save(); });
+$("#foot").addEventListener("click", e => {
+  const id = e.target.id;
+  if (id === "resetAsk") confirmReset = true;
+  else if (id === "resetNo") confirmReset = false;
+  else if (id === "resetYes") { opening.lines.forEach(l => delete store.progress[l.id]); save(); confirmReset = false; drawOps(); drawLineCard(); }
+  else return;
+  drawOpening();
+});
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === "h") doHint();
+  else if (k === "r") startLine(line, opening);
+  else if (k === "n") doNext();
+  else if (k === "f") $("#flip").click();
+});
+setInterval(() => { if (line) { drawOps(); drawOpening(); } }, 30000);
+
+if (D.length) { const op = D.find(o => o.id === store.settings.opening) || D[0]; startLine(pickNext(op), op); }
+else setMsg("bad", "The line data did not load.");
+}
+</script>
+</body>
+</html>
