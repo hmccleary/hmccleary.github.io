@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repline opening trainer</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
@@ -25,7 +26,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,syste
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .top{background:var(--wood);color:#f4ead9;padding:12px max(3vw,16px)}
-.toprow{max-width:1760px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.toprow{max-width:2400px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.01em}
 .brand svg{width:30px;height:30px}
 .brand small{font-weight:400;font-size:14px;color:#cdbda6}
@@ -41,21 +42,22 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .op .mini i{display:block}
 .op:hover{background:var(--soft)}
 .op[aria-pressed=true]{background:var(--card);border-color:var(--rule);box-shadow:inset 3px 0 0 var(--frame)}
-.app{max-width:1760px;margin:0 auto;padding:clamp(16px,2.5vw,32px) max(3vw,16px) 48px;display:grid;grid-template-columns:210px minmax(0,auto) minmax(300px,400px);grid-template-areas:"side stage sheet";gap:clamp(18px,2.5vw,36px);justify-content:center;align-items:start}
+/* Sizes follow the viewport: the board takes what height allows, capped by the width left after the side columns. */
+.app{--pad:max(2.5vw,16px);--gap:clamp(18px,2vw,44px);--sideW:clamp(190px,11vw,280px);--sheetW:clamp(300px,23vw,520px);--stageW:max(320px,min(calc(100svh - 200px),calc(100vw - var(--sideW) - var(--sheetW) - 2 * var(--gap) - 2 * var(--pad) - 20px)));max-width:2400px;margin:0 auto;padding:clamp(16px,2vw,32px) var(--pad) 48px;display:grid;grid-template-columns:var(--sideW) minmax(0,auto) var(--sheetW);grid-template-areas:"side stage sheet";gap:var(--gap);justify-content:center;align-items:start}
 .sheet{grid-area:sheet}
-.stage{grid-area:stage;width:clamp(320px,calc(100svh - 190px),760px);max-width:100%}
+.stage{grid-area:stage;width:var(--stageW);max-width:100%}
 .frame{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(6px,1vw,10px)}
 .grip{position:absolute;right:-7px;bottom:-7px;width:26px;height:26px;border-radius:50%;background:var(--card);border:1px solid var(--rule);box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:nwse-resize;touch-action:none;display:grid;place-items:center;z-index:6;padding:0}
 .grip svg{width:12px;height:12px;stroke:var(--mute)}
 .frame.noeval{grid-template-columns:minmax(0,1fr)}.frame.noeval .evalbar{display:none}
-.evalbar{position:relative;width:clamp(30px,3vw,36px);background:#3b3936;border-radius:3px;overflow:hidden}
+.evalbar{position:relative;width:clamp(24px,calc(var(--stageW) * .045),52px);background:#3b3936;border-radius:3px;overflow:hidden}
 .evalbar .wfill{position:absolute;left:0;right:0;bottom:0;background:#f4f1ec;transition:height .45s ease}
 .evalbar.flip .wfill{bottom:auto;top:0}
-.evalbar .num{position:absolute;left:0;right:0;text-align:center;font:700 9.5px/1 Archivo,sans-serif;letter-spacing:-.03em;padding:4px 0;z-index:1;white-space:nowrap}
+.evalbar .num{position:absolute;left:0;right:0;text-align:center;font:700 clamp(9px,calc(var(--stageW) * .013),14px)/1 Archivo,sans-serif;letter-spacing:-.03em;padding:4px 0;z-index:1;white-space:nowrap}
 .evalbar .num.w{bottom:0;color:#3b3936}.evalbar .num.b{top:0;color:#f4f1ec}
 .evalbar.flip .num.w{bottom:auto;top:0}.evalbar.flip .num.b{top:auto;bottom:0}
 .evalbar .mid{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:rgba(214,64,47,.7);z-index:1}
-.frame{background:var(--frame);padding:clamp(6px,1.3vw,12px);border-radius:12px;box-shadow:0 22px 44px -22px rgba(40,20,5,.7)}
+.frame{background:var(--frame);padding:clamp(6px,calc(var(--stageW) * .016),18px);border-radius:12px;box-shadow:0 22px 44px -22px rgba(40,20,5,.7)}
 #board{position:relative;aspect-ratio:1;width:100%;container-type:inline-size;user-select:none;-webkit-user-select:none;touch-action:none;border-radius:3px;overflow:hidden}
 .sqs{position:absolute;inset:0;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr)}
 .sq{position:relative;background:var(--lt)}.sq.d{background:var(--dk)}
@@ -143,9 +145,9 @@ h2{font-size:22px;line-height:1.1;margin:0}
 .credits summary{cursor:pointer;min-height:32px;display:inline-flex;align-items:center;text-decoration:underline}
 .credits[open]{flex-basis:100%}
 .link{background:none;border:0;padding:8px 0;text-decoration:underline;color:var(--mute);min-height:40px}
-@media(max-width:1180px){.app{grid-template-columns:200px minmax(0,auto);grid-template-areas:"side stage" "side sheet"}.sheet{max-width:680px}}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);grid-template-areas:"side" "stage" "sheet"}.stage{width:100%;max-width:620px;margin:0 auto}.sheet{max-width:620px;width:100%;margin:0 auto}
-.side{position:static;flex-direction:row;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * max(3vw,16px));padding:0 max(3vw,16px) 4px}.side h3{display:none}.op{flex:none;width:auto;max-width:230px}}
+@media(max-width:1180px){.app{--stageW:max(300px,min(calc(100svh - 200px),calc(100vw - var(--sideW) - var(--gap) - 2 * var(--pad) - 20px)));grid-template-columns:var(--sideW) minmax(0,auto);grid-template-areas:"side stage" "side sheet"}.sheet{max-width:max(680px,var(--stageW))}}
+@media(max-width:900px){.app{--stageW:min(calc(100vw - 2 * var(--pad)),max(300px,calc(100svh - 230px)));grid-template-columns:minmax(0,1fr);grid-template-areas:"side" "stage" "sheet"}.stage{margin:0 auto}.sheet{max-width:max(620px,var(--stageW));width:100%;margin:0 auto}
+.side{position:static;flex-direction:row;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--pad));padding:0 var(--pad) 4px}.side h3{display:none}.op{flex:none;width:auto;max-width:230px}}
 @media(max-width:600px){.brand small{display:none}.card{padding:16px}kbd{display:none}.btn{padding:9px 11px}}
 @media(prefers-reduced-motion:reduce){.pc{transition:none}.flash{animation-duration:.01s}}
 </style>
@@ -172,6 +174,7 @@ h2{font-size:22px;line-height:1.1;margin:0}
     </div>
     <div class="look">
       <label>Pieces <select id="pieceSel"></select></label>
+      <label>Sounds <select id="soundSel"></select></label>
       <label class="chk"><input type="checkbox" id="evalChk"> Eval bar <small id="evInfo" class="evinfo"></small></label>
       <div class="swatches" role="group" aria-label="Board colour">Board <span id="boardSw" class="swatches"></span></div>
     </div>
@@ -206,6 +209,54 @@ h2{font-size:22px;line-height:1.1;margin:0}
 const D = window.REPLINE_DATA || [];
 const PIECES = window.REPLINE_PIECES || {};
 const SETS = [["cburnett","Classic (cburnett)"],["merida","Merida"],["alpha","Alpha"],["california","California"],["maestro","Maestro"]].filter(s => PIECES[s[0]]);
+/* ---------- sounds: synthesised with Web Audio, so there are no files to load or license ---------- */
+const SOUNDS = [["wood","Wooden board"],["soft","Soft chimes"],["retro","Retro"],["off","Off"]];
+let actx = null;
+function audio() { if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; actx = new C(); } if (actx.state === "suspended") actx.resume(); return actx; }
+function tone(a, t0, {f = 440, f2, type = "sine", dur = .15, vol = .3, attack = .004} = {}) {
+  const o = a.createOscillator(), g = a.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + attack); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + dur + .02);
+}
+function knock(a, t0, {freq = 1800, q = 1.2, dur = .07, vol = .7} = {}) {
+  const n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
+  const src = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = buf; bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = q; g.gain.value = vol;
+  src.connect(bp).connect(g).connect(a.destination); src.start(t0);
+}
+const SFX = {
+  wood: {
+    move: (a, t) => { knock(a, t, {freq:1500, vol:.9}); tone(a, t, {f:190, f2:120, dur:.08, vol:.35}); },
+    capture: (a, t) => { knock(a, t, {freq:1200, vol:1}); tone(a, t, {f:170, f2:100, dur:.1, vol:.4}); knock(a, t + .06, {freq:2100, vol:.6, dur:.05}); },
+    castle: (a, t) => { knock(a, t, {freq:1500, vol:.8}); knock(a, t + .11, {freq:1350, vol:.8}); },
+    check: (a, t) => { knock(a, t, {freq:1500, vol:.9}); tone(a, t + .03, {f:880, dur:.35, vol:.16, type:"triangle"}); tone(a, t + .03, {f:1320, dur:.3, vol:.08}); },
+    wrong: (a, t) => tone(a, t, {f:160, f2:110, dur:.18, vol:.25, type:"triangle"}),
+    done: (a, t) => [523, 659, 784].forEach((f, i) => tone(a, t + i * .09, {f, dur:.3, vol:.14, type:"triangle"}))
+  },
+  soft: {
+    move: (a, t) => tone(a, t, {f:660, dur:.22, vol:.18}),
+    capture: (a, t) => { tone(a, t, {f:660, dur:.2, vol:.16}); tone(a, t + .07, {f:494, dur:.26, vol:.16}); },
+    castle: (a, t) => { tone(a, t, {f:587, dur:.2, vol:.15}); tone(a, t + .1, {f:740, dur:.24, vol:.15}); },
+    check: (a, t) => { tone(a, t, {f:880, dur:.4, vol:.17}); tone(a, t + .12, {f:1175, dur:.5, vol:.14}); },
+    wrong: (a, t) => tone(a, t, {f:330, f2:290, dur:.28, vol:.14}),
+    done: (a, t) => [659, 784, 988, 1319].forEach((f, i) => tone(a, t + i * .1, {f, dur:.45, vol:.12}))
+  },
+  retro: {
+    move: (a, t) => tone(a, t, {f:520, f2:780, dur:.06, vol:.1, type:"square"}),
+    capture: (a, t) => tone(a, t, {f:900, f2:180, dur:.14, vol:.12, type:"square"}),
+    castle: (a, t) => { tone(a, t, {f:520, dur:.05, vol:.1, type:"square"}); tone(a, t + .07, {f:780, dur:.05, vol:.1, type:"square"}); },
+    check: (a, t) => { tone(a, t, {f:988, dur:.07, vol:.11, type:"square"}); tone(a, t + .09, {f:988, dur:.12, vol:.11, type:"square"}); },
+    wrong: (a, t) => tone(a, t, {f:140, dur:.2, vol:.12, type:"sawtooth"}),
+    done: (a, t) => [523, 659, 784, 1047].forEach((f, i) => tone(a, t + i * .07, {f, dur:.08, vol:.1, type:"square"}))
+  }
+};
+function sfx(kind) {
+  const th = SFX[store.settings.sound]; if (!th || !th[kind]) return;
+  try { const a = audio(); if (a) th[kind](a, a.currentTime + .01); } catch (e) {}
+}
+const sanSound = san => !san ? "move" : /[+#]/.test(san) ? "check" : san.includes("x") ? "capture" : san.startsWith("O-O") ? "castle" : "move";
 const BOARDS = [["brown","Brown","#ecdcbf","#b17f56"],["blue","Blue","#dee3e6","#8ca2ad"],["green","Green","#eeeed2","#769656"]];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -219,8 +270,8 @@ const STATUS = {new:"New", learning:"Learning", review:"Reviewing", mastered:"Ma
 
 /* ---------- saved progress (this browser only) ---------- */
 const KEY = "repline.v1";
-let store = {progress:{}, settings:{opening:D[0] && D[0].id, show:"new", skip:false, pieces:"cburnett", board:"brown", eval:true}};
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.progress) store = {progress:s.progress, settings:{...store.settings, ...s.settings}}; } catch (e) {}
+let store = {progress:{}, settings:{opening:D[0] && D[0].id, show:"new", skip:false, pieces:"maestro", board:"brown", eval:true, sound:"wood", pv:2}};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.progress) { const d = store.settings; store = {progress:s.progress, settings:{...d, ...s.settings}}; if ((s.settings || {}).pv !== d.pv) { store.settings.pieces = d.pieces; store.settings.pv = d.pv; } } } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 const rec = id => store.progress[id];
 const statusOf = id => { const r = rec(id); if (!r) return "new"; if (r.box >= 4) return "mastered"; if (r.box === 0) return "learning"; return "review"; };
@@ -445,7 +496,7 @@ function proceed() {
   if (turn !== userColor()) {
     const g = gen; busy = true; render();
     if (!$("#msg").classList.contains("good")) setMsg("", "Opponent to move…");
-    setTimeout(() => { if (g !== gen) return; applyUci(line.uci[ply]); ply++; maxPly = Math.max(maxPly, ply); busy = false; proceed(); }, ply === 0 ? 600 : 450);
+    setTimeout(() => { if (g !== gen) return; sfx(sanSound(line.san[ply])); applyUci(line.uci[ply]); ply++; maxPly = Math.max(maxPly, ply); busy = false; proceed(); }, ply === 0 ? 600 : 450);
   } else {
     hintLevel = 0; render();
     setMsg("turn", showArrows ? "Your move. Follow the arrow." : "Your move.");
@@ -455,11 +506,11 @@ function attempt(from, to) {
   if (!canMove()) return false;
   const exp = expected();
   if (exp.slice(0, 4) === sqName(from) + sqName(to)) {
-    applyUci(exp); ply++; maxPly = Math.max(maxPly, ply); sel = null; render(); flash(to, "good"); setMsg("good", "Correct.");
+    sfx(sanSound(line.san[ply])); applyUci(exp); ply++; maxPly = Math.max(maxPly, ply); sel = null; render(); flash(to, "good"); setMsg("good", "Correct.");
     proceed(); return true;
   }
   mistakes++; hintLevel = Math.min(2, hintLevel + 1); sel = null;
-  flash(to, "bad"); render();
+  sfx("wrong"); flash(to, "bad"); render();
   setMsg("bad", hintLevel >= 2 ? "Not this line. The arrow shows the move." : "Not this line. The piece to move is highlighted.");
   return false;
 }
@@ -476,7 +527,7 @@ function finish() {
   } else {
     outcome = "lapse"; store.progress[id] = {box:0, due:now + INTERVALS[0], reps, lapses:lapses + 1, last:now};
   }
-  save(); sel = null; renderAll();
+  save(); sel = null; renderAll(); setTimeout(() => sfx("done"), 250);
   setMsg(outcome === "lapse" ? "bad" : "good", "Line complete.");
   $("#next").focus({preventScroll:true});
 }
@@ -504,6 +555,7 @@ function rebuild(k) {
 function goTo(k) {
   if (k === null || k === undefined) return;
   if (done) {
+    if (k === posPly + 1) sfx(sanSound(line.san[k - 1]));
     rebuild(k); render();
     if (k === line.uci.length) setMsg(outcome === "lapse" ? "bad" : "good", "Line complete.");
     else setMsg("", k ? `Reviewing after ${Math.ceil(k / 2)}${k % 2 ? "." : "..."} ${line.san[k - 1]}` : "Reviewing from the start position.");
@@ -692,21 +744,25 @@ function drawLook() {
   $("#pieceSel").innerHTML = SETS.map(([v, n]) => `<option value="${v}"${v === store.settings.pieces ? " selected" : ""}>${n}</option>`).join("");
   $("#boardSw").innerHTML = BOARDS.map(([v, n, a, b]) => `<button type="button" class="sw" data-b="${v}" aria-label="${n} board" title="${n}" aria-pressed="${v === store.settings.board}"><i style="background:${a}"></i><i style="background:${b}"></i><i style="background:${b}"></i><i style="background:${a}"></i></button>`).join("");
   document.documentElement.dataset.board = store.settings.board;
+  if (!SOUNDS.some(x => x[0] === store.settings.sound)) store.settings.sound = "wood";
+  $("#soundSel").innerHTML = SOUNDS.map(([v, n]) => `<option value="${v}"${v === store.settings.sound ? " selected" : ""}>${n}</option>`).join("");
   $("#evalChk").checked = !!store.settings.eval;
   $("#frame").classList.toggle("noeval", !store.settings.eval);
 }
 $("#evalChk").addEventListener("change", e => { store.settings.eval = e.target.checked; save(); drawLook(); evalFen = ""; requestEval(); });
+$("#soundSel").addEventListener("change", e => { store.settings.sound = e.target.value; save(); sfx("move"); });
 $("#pieceSel").addEventListener("change", e => { store.settings.pieces = e.target.value; save(); drawPieces(); });
 $("#boardSw").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (!b) return; store.settings.board = b.dataset.b; save(); drawLook(); });
 drawLook();
 const stage = $(".stage"), MINW = 300;
-const maxW = () => Math.max(MINW, Math.min(1100, document.documentElement.clientWidth - 32));
+const maxW = () => Math.max(MINW, Math.min(2000, document.documentElement.clientWidth - 32));
 function setBoardW(w, persist) {
   if (w == null) { stage.style.width = ""; if (persist) { delete store.settings.boardW; save(); } return; }
   w = Math.round(Math.max(MINW, Math.min(maxW(), w))); stage.style.width = w + "px";
   if (persist) { store.settings.boardW = w; save(); }
 }
 if (store.settings.boardW) setBoardW(store.settings.boardW);
+addEventListener("resize", () => { if (store.settings.boardW) setBoardW(store.settings.boardW); });
 let rs = null;
 $("#grip").addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); rs = {x:e.clientX, y:e.clientY, w:stage.getBoundingClientRect().width}; e.target.setPointerCapture(e.pointerId); });
 $("#grip").addEventListener("pointermove", e => { if (rs) setBoardW(rs.w + Math.max(e.clientX - rs.x, e.clientY - rs.y)); });
