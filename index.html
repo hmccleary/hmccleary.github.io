@@ -93,6 +93,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .btn:hover{border-color:var(--mute)}
 .btn.pri{background:var(--accb);border-color:var(--accb);color:#fff}
 .btn[disabled]{opacity:.45;cursor:default}
+.btn.nav{padding:9px 12px;display:inline-flex;align-items:center;justify-content:center}
+.btn.nav svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.moves .jump{cursor:pointer}.moves .jump:hover{background:var(--soft);border-radius:4px}
 .look{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:12px;font-size:15px}
 .look label{display:flex;align-items:center;gap:8px}
 .look select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:8px 10px;min-height:44px}
@@ -160,6 +163,8 @@ h2{font-size:22px;line-height:1.1;margin:0}
     <div class="frame" id="frame"><div class="evalbar" id="evalbar" title="Stockfish evaluation" aria-label="Engine evaluation"><div class="wfill" id="wfill" style="height:50%"></div><div class="mid"></div><span class="num w" id="evNum"></span></div><div id="board"><div class="sqs" id="sqs"></div><div class="pcs" id="pcs"></div><svg class="arrows" id="arrows" viewBox="0 0 8 8" aria-hidden="true"></svg><svg class="draw" id="draw" viewBox="0 0 8 8" aria-hidden="true"></svg></div><button class="grip" id="grip" type="button" aria-label="Resize board (drag, or use arrow keys; double-click to reset)" title="Drag to resize the board. Double-click to reset."><svg viewBox="0 0 12 12" fill="none" stroke-width="1.6" stroke-linecap="round"><path d="M11 5v6H5M11 11 1 1M1 7V1h6"/></svg></button></div>
     <div class="bar">
       <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      <button class="btn nav" id="back" type="button" aria-label="Back a move" title="Back a move (Left arrow)"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1.5 3.5 6 8 10.5"/></svg></button>
+      <button class="btn nav" id="fwd" type="button" aria-label="Forward a move" title="Forward a move (Right arrow)"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 1.5 8.5 6 4 10.5"/></svg></button>
       <button class="btn" id="hint" type="button">Hint<kbd>H</kbd></button>
       <button class="btn" id="restart" type="button">Restart<kbd>R</kbd></button>
       <button class="btn" id="flip" type="button" aria-label="Flip board">Flip</button>
@@ -224,9 +229,9 @@ const until = ms => { if (ms <= 0) return "now"; const m = Math.round(ms / MIN);
 const untilWords = ms => { const m = Math.round(ms / MIN); if (m < 60) return "in about " + m + " minutes"; const d = Math.round(ms / DAY); return d <= 1 ? "tomorrow" : "in " + d + " days"; };
 
 /* ---------- position ---------- */
-let pieces = [], nextId = 0, turn = "w", ep = -1, lastMove = null;
+let pieces = [], nextId = 0, turn = "w", ep = -1, lastMove = null, posPly = 0;
 function setup() {
-  pieces = []; nextId = 0; turn = "w"; ep = -1; lastMove = null;
+  pieces = []; nextId = 0; turn = "w"; ep = -1; lastMove = null; posPly = 0;
   const back = "rnbqkbnr";
   for (let f = 0; f < 8; f++) { add("w", back[f], f); add("w", "p", 8 + f); add("b", "p", 48 + f); add("b", back[f], 56 + f); }
 }
@@ -241,7 +246,7 @@ function applyUci(u) {
   if (p.t === "k" && Math.abs(to - from) === 2) { const r = at(to > from ? from + 3 : from - 4); if (r) { r.sq = to > from ? from + 1 : from - 1; r.moved = true; } }
   ep = p.t === "p" && Math.abs(to - from) === 16 ? (from + to) / 2 : -1;
   p.sq = to; p.moved = true; if (pr) p.t = pr;
-  turn = turn === "w" ? "b" : "w"; lastMove = [from, to];
+  turn = turn === "w" ? "b" : "w"; lastMove = [from, to]; posPly++;
 }
 // Pseudo-legal targets: enough to ignore impossible drops without counting them as mistakes.
 function targets(from) {
@@ -272,7 +277,7 @@ function targets(from) {
 
 /* ---------- session state ---------- */
 let opening = null, line = null, ply = 0, flipped = false, gen = 0, sel = null, hintLevel = 0, mistakes = 0, hinted = false;
-let showArrows = false, learnUsed = false, done = false, busy = false, outcome = null, confirmReset = false;
+let showArrows = false, learnUsed = false, done = false, busy = false, outcome = null, confirmReset = false, startPly = 0, maxPly = 0;
 const userColor = () => opening.side === "white" ? "w" : "b";
 const canMove = () => !done && !busy && turn === userColor();
 const disp = sq => { const f = sq % 8, r = sq >> 3; return flipped ? [7 - f, r] : [f, 7 - r]; };
@@ -338,10 +343,10 @@ function setMsg(kind, text) {
 }
 function drawMoves() {
   const userWhite = opening.side === "white", rows = [];
-  const shown = line.san.slice(0, ply), total = Math.ceil((done ? ply : ply + 1) / 2);
+  const shown = line.san.slice(0, ply), total = Math.ceil((done ? ply : ply + 1) / 2), cur = posPly - 1;
   for (let i = 0; i < total; i++) {
     const cell = j => {
-      if (j < shown.length) { const mine = (j % 2 === 0) === userWhite; return `<span class="${mine ? "me" : ""}${j === ply - 1 ? " cur" : ""}">${esc(shown[j])}</span>`; }
+      if (j < shown.length) { const mine = (j % 2 === 0) === userWhite; return `<span class="${mine ? "me" : ""}${j === cur ? " cur" : ""}${done ? " jump" : ""}" data-p="${j + 1}">${esc(shown[j])}</span>`; }
       if (j === ply && !done) return `<span class="wait">…</span>`;
       return "<span></span>";
     };
@@ -411,6 +416,8 @@ function drawOps() {
 function render() {
   drawPieces(); drawMarks(); drawLineCard();
   $("#hint").disabled = !canMove();
+  $("#back").disabled = backTarget() === null;
+  $("#fwd").disabled = fwdTarget() === null;
   requestEval();
 }
 function renderAll() { render(); drawOpening(); drawOps(); }
@@ -430,6 +437,7 @@ function startLine(l, op) {
     for (let i = 0; i < k; i++) applyUci(l.uci[i]);
     ply = k;
   }
+  startPly = maxPly = ply;
   renderAll(); proceed();
 }
 function proceed() {
@@ -437,7 +445,7 @@ function proceed() {
   if (turn !== userColor()) {
     const g = gen; busy = true; render();
     if (!$("#msg").classList.contains("good")) setMsg("", "Opponent to move…");
-    setTimeout(() => { if (g !== gen) return; applyUci(line.uci[ply]); ply++; busy = false; proceed(); }, ply === 0 ? 600 : 450);
+    setTimeout(() => { if (g !== gen) return; applyUci(line.uci[ply]); ply++; maxPly = Math.max(maxPly, ply); busy = false; proceed(); }, ply === 0 ? 600 : 450);
   } else {
     hintLevel = 0; render();
     setMsg("turn", showArrows ? "Your move. Follow the arrow." : "Your move.");
@@ -447,7 +455,7 @@ function attempt(from, to) {
   if (!canMove()) return false;
   const exp = expected();
   if (exp.slice(0, 4) === sqName(from) + sqName(to)) {
-    applyUci(exp); ply++; sel = null; render(); flash(to, "good"); setMsg("good", "Correct.");
+    applyUci(exp); ply++; maxPly = Math.max(maxPly, ply); sel = null; render(); flash(to, "good"); setMsg("good", "Correct.");
     proceed(); return true;
   }
   mistakes++; hintLevel = Math.min(2, hintLevel + 1); sel = null;
@@ -472,6 +480,42 @@ function finish() {
   setMsg(outcome === "lapse" ? "bad" : "good", "Line complete.");
   $("#next").focus({preventScroll:true});
 }
+/* ---------- going back and forward ----------
+   While training, Back takes back your last move (and the reply after it) so you can try again;
+   Forward replays moves you have already reached. Once a line is finished, both step one move at a time to review it. */
+const userTurnAt = i => (i % 2 === 0) === (opening.side === "white");
+function backTarget() {
+  if (!line) return null;
+  if (done) return posPly > 0 ? posPly - 1 : null;
+  for (let k = ply - 1; k >= startPly; k--) if (userTurnAt(k)) return k;
+  return null;
+}
+function fwdTarget() {
+  if (!line) return null;
+  if (done) return posPly < line.uci.length ? posPly + 1 : null;
+  if (ply >= maxPly) return null;
+  for (let k = ply + 1; k <= maxPly; k++) if (userTurnAt(k)) return k;
+  return maxPly;
+}
+function rebuild(k) {
+  setup(); for (let i = 0; i < k; i++) applyUci(line.uci[i]);
+  sel = null; hintLevel = 0; clearShapes();
+}
+function goTo(k) {
+  if (k === null || k === undefined) return;
+  if (done) {
+    rebuild(k); render();
+    if (k === line.uci.length) setMsg(outcome === "lapse" ? "bad" : "good", "Line complete.");
+    else setMsg("", k ? `Reviewing after ${Math.ceil(k / 2)}${k % 2 ? "." : "..."} ${line.san[k - 1]}` : "Reviewing from the start position.");
+    return;
+  }
+  const back = k < ply;
+  gen++; busy = false; rebuild(k); ply = k;
+  proceed();
+  if (back && canMove()) setMsg("turn", "Took back. Your move.");
+}
+const doBack = () => goTo(backTarget());
+const doFwd = () => goTo(fwdTarget());
 function pickNext(op, exclude) {
   const pool = op.lines.length > 1 ? op.lines.filter(l => l !== exclude) : op.lines;
   const due = pool.filter(l => isDue(l.id)).sort((a, b) => rec(a.id).due - rec(b.id).due);
@@ -562,6 +606,9 @@ boardEl.addEventListener("pointercancel", e => endDrag(e, true));
 const doHint = () => { if (!canMove()) return; hintLevel = Math.min(2, hintLevel + 1); hinted = true; drawMarks(); setMsg("turn", hintLevel >= 2 ? "Play the arrow move." : "Move the highlighted piece."); };
 const doNext = () => startLine(pickNext(opening, line), opening);
 $("#hint").addEventListener("click", doHint);
+$("#back").addEventListener("click", doBack);
+$("#fwd").addEventListener("click", doFwd);
+$("#moves").addEventListener("click", e => { const m = e.target.closest("[data-p]"); if (m && done) goTo(+m.dataset.p); });
 $("#restart").addEventListener("click", () => startLine(line, opening));
 $("#next").addEventListener("click", doNext);
 $("#flip").addEventListener("click", () => { flipped = !flipped; buildSquares(); clearPieces(); render(); drawShapes(); });
@@ -582,9 +629,11 @@ function fen() {
   let cs = "";
   if (ok(4, "w", "k")) { if (ok(7, "w", "r")) cs += "K"; if (ok(0, "w", "r")) cs += "Q"; }
   if (ok(60, "b", "k")) { if (ok(63, "b", "r")) cs += "k"; if (ok(56, "b", "r")) cs += "q"; }
-  return `${rows.join("/")} ${turn} ${cs || "-"} ${ep >= 0 ? sqName(ep) : "-"} 0 ${Math.floor(ply / 2) + 1}`;
+  return `${rows.join("/")} ${turn} ${cs || "-"} ${ep >= 0 ? sqName(ep) : "-"} 0 ${Math.floor(posPly / 2) + 1}`;
 }
-let engName = "", eng = null, engReady = false, engFailed = false, searching = false, pending = null, evalFen = "", evalTurn = "w";
+let engName = "", eng = null, engReady = false, engFailed = false, searching = false, pending = null, evalFen = "", evalTurn = "w", searchFen = "", stopped = false;
+const evalCache = new Map(); // fen -> {cp, mate, depth, final}: going back shows a position's score straight away
+const MAXDEPTH = 22;
 function startEngine(kind) {
   engReady = false;
   engName = kind === "wasm" ? "Stockfish 19 Lite" : "Stockfish 10 (slow fallback)";
@@ -596,13 +645,17 @@ function startEngine(kind) {
   eng.onmessage = e => {
     const s = typeof e.data === "string" ? e.data : "";
     if (s === "uciok") { clearTimeout(timer); engReady = true; eng.postMessage("setoption name Hash value 64"); evalFen = ""; requestEval(); }
-    else if (s.startsWith("bestmove")) { searching = false; if (pending) { const f = pending; pending = null; search(f); } }
+    else if (s.startsWith("bestmove")) {
+      searching = false; const c = evalCache.get(searchFen); if (c && !stopped) c.final = true;
+      if (pending) { const f = pending; pending = null; search(f); }
+    }
     else if (s.startsWith("info") && searching && !pending) {
       const m = s.match(/score (cp|mate) (-?\d+)/); if (!m || / (lower|upper)bound/.test(s)) return;
-      const sign = evalTurn === "w" ? 1 : -1, v = +m[2], dm = s.match(/ depth (\d+)/);
-      $("#evInfo").textContent = `${engName} · depth ${dm ? dm[1] : "?"}`;
-      if (m[1] === "cp") showEval(v * sign, null);
-      else showEval(null, v === 0 ? (evalTurn === "w" ? -0.0001 : 0.0001) : v * sign);
+      const sign = evalTurn === "w" ? 1 : -1, v = +m[2], dm = s.match(/ depth (\d+)/), depth = dm ? +dm[1] : 0;
+      const r = m[1] === "cp" ? {cp:v * sign, mate:null} : {cp:null, mate:v === 0 ? (evalTurn === "w" ? -0.0001 : 0.0001) : v * sign};
+      const old = evalCache.get(searchFen);
+      if (!old || depth >= old.depth) evalCache.set(searchFen, {...r, depth, final:false});
+      if (searchFen === evalFen) showCached(searchFen);
     }
   };
   eng.postMessage("uci");
@@ -616,15 +669,23 @@ function showEval(cp, mate) {
   const n = $("#evNum"); n.textContent = txt; n.className = "num " + (white ? "w" : "b");
   $("#evalbar").setAttribute("aria-label", `Engine evaluation ${txt}`);
 }
+function showCached(f) {
+  const c = evalCache.get(f); if (!c) return false;
+  $("#evInfo").textContent = `${engName} · depth ${c.depth}`;
+  showEval(c.cp, c.mate); return true;
+}
 function requestEval() {
   $("#evalbar").classList.toggle("flip", flipped);
   if (!store.settings.eval || !line) return;
   if (!eng && !engFailed) { startEngine("wasm"); return; }
   if (!engReady) return;
   const f = fen(); if (f === evalFen) return; evalFen = f;
-  if (searching) { if (!pending) eng.postMessage("stop"); pending = f; } else search(f);
+  showCached(f);
+  const c = evalCache.get(f);
+  if (c && (c.final || c.depth >= MAXDEPTH)) { if (searching) { pending = null; stopped = true; eng.postMessage("stop"); } return; }
+  if (searching) { if (!pending) { stopped = true; eng.postMessage("stop"); } pending = f; } else search(f);
 }
-function search(f) { evalTurn = f.split(" ")[1]; searching = true; eng.postMessage("position fen " + f); eng.postMessage("go depth 22 movetime 6000"); }
+function search(f) { evalTurn = f.split(" ")[1]; searchFen = f; searching = true; stopped = false; eng.postMessage("position fen " + f); eng.postMessage("go depth 22 movetime 6000"); }
 function drawLook() {
   if (!SETS.some(s => s[0] === store.settings.pieces) && SETS.length) store.settings.pieces = SETS[0][0];
   if (!BOARDS.some(b => b[0] === store.settings.board)) store.settings.board = "brown";
@@ -668,7 +729,11 @@ $("#foot").addEventListener("click", e => {
   drawOpening();
 });
 document.addEventListener("keydown", e => {
-  if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+    if (e.target.id === "grip" || e.defaultPrevented) return;
+    e.preventDefault(); return e.key === "ArrowLeft" ? doBack() : doFwd();
+  }
   const k = e.key.toLowerCase();
   if (k === "h") doHint();
   else if (k === "r") startLine(line, opening);
