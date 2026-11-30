@@ -14,41 +14,51 @@
    PICTURE: the live board itself, large, in a walnut frame, with drawn arrows for the moves to learn.
    COLOUR and TYPE: walnut band and frame, maple and walnut squares, cobalt for guidance; Archivo throughout.
    LAYOUT: openings strip, then board left and scoresheet right; stacks to board, controls, sheet under 900px. */
-:root{color-scheme:light dark;
+:root{color-scheme:dark;
 --bg:light-dark(#faf9f7,#12100e);--card:light-dark(#fff,#1c1916);--ink:light-dark(#1b1714,#f2ede7);--mute:light-dark(#6a6058,#a99f95);
 --rule:light-dark(#e7e1d9,#2f2a25);--soft:light-dark(#f3efe9,#262220);
 --wood:#2a1d14;--wood2:#3b2a1e;--lt:#ecdcbf;--dk:#b17f56;--frame:#2a1d14;--acc:light-dark(#2f5bea,#7b9bff);--accb:#2f5bea;--good:light-dark(#18864b,#4cc483);--bad:light-dark(#c93a2a,#ff7a66)}
 :root[data-board=blue]{--lt:#dee3e6;--dk:#8ca2ad;--frame:#2d3d49}
 :root[data-board=green]{--lt:#eeeed2;--dk:#769656;--frame:#2e3a26}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Christmas: pine-green room, holly-red band with a candy-cane edge, light snowfall behind everything. */
+:root[data-theme=christmas]{color-scheme:dark;--bg:#0b1d15;--card:#12291e;--ink:#f6f1e7;--mute:#a8c1b0;--rule:#24432f;--soft:#1a3526;--wood:#8f1d1d;--acc:#ff8a80;--accb:#c62828;--good:#5fd08f;--bad:#ff8a80}
+:root[data-theme=christmas] .top{background:#8f1d1d;border-bottom:4px solid transparent;border-image:repeating-linear-gradient(135deg,#f6f1e7 0 10px,#c62828 10px 20px) 4}
+:root[data-theme=christmas] .brand small{color:#f3c7c0}
+:root[data-theme=christmas] body::before{content:"";position:fixed;inset:-200px 0 0;pointer-events:none;z-index:0;opacity:.55;
+background-image:radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(3px 3px at 120px 90px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 200px 160px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 60px 180px,#fff 50%,transparent 51%),radial-gradient(2.5px 2.5px at 160px 20px,#fff 50%,transparent 51%);
+background-size:240px 200px;animation:snow 18s linear infinite}
+:root[data-theme=christmas] .app{position:relative;z-index:1}
+@keyframes snow{to{transform:translateY(200px)}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.top{background:var(--wood);color:#f4ead9;padding:12px max(3vw,16px)}
+.top{background:var(--wood);color:#f4ead9;padding:6px max(3vw,16px)}
 .toprow{max-width:2400px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.01em}
-.brand svg{width:30px;height:30px}
-.brand small{font-weight:400;font-size:14px;color:#cdbda6}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;letter-spacing:-.01em}
+.brand svg{width:22px;height:22px}
+.brand small{font-weight:400;font-size:12.5px;color:#cdbda6}
 .due{margin-left:auto;background:#f4ead9;color:var(--wood);border:0;border-radius:999px;padding:9px 16px;font-weight:700;min-height:44px}
 .due[disabled]{opacity:.6;cursor:default}
 .side{grid-area:side;display:flex;flex-direction:column;gap:4px;position:sticky;top:16px}
 .side h3{margin:12px 0 4px;font-size:14px;font-weight:600;color:var(--mute)}
 .side h3:first-child{margin-top:0}
-.op{background:transparent;border:1px solid transparent;border-radius:10px;padding:10px 12px;text-align:left;min-height:44px;line-height:1.25;width:100%}
-.op b{display:block;font-weight:700;font-size:15px}
-.op span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.op{background:transparent;border:1px solid transparent;border-radius:10px;padding:8px 10px;text-align:left;min-height:44px;line-height:1.25;width:100%}
+.op b{display:block;font-weight:700;font-size:14px}
+.op span{display:block;font-size:12px;color:var(--mute);margin-top:2px}
 .op .mini{display:flex;height:4px;border-radius:9px;overflow:hidden;background:var(--soft);margin-top:7px}
 .op .mini i{display:block}
 .op:hover{background:var(--soft)}
 .op[aria-pressed=true]{background:var(--card);border-color:var(--rule);box-shadow:inset 3px 0 0 var(--frame)}
 /* Sizes follow the viewport: the board takes what height allows, capped by the width left after the side columns. */
-.app{--pad:max(2.5vw,16px);--gap:clamp(18px,2vw,44px);--sideW:clamp(190px,11vw,280px);--sheetW:clamp(300px,23vw,520px);--stageW:max(320px,min(calc(100svh - 200px),calc(100vw - var(--sideW) - var(--sheetW) - 2 * var(--gap) - 2 * var(--pad) - 20px)));max-width:2400px;margin:0 auto;padding:clamp(16px,2vw,32px) var(--pad) 48px;display:grid;grid-template-columns:var(--sideW) minmax(0,auto) var(--sheetW);grid-template-areas:"side stage sheet";gap:var(--gap);justify-content:center;align-items:start}
+.app{--pad:max(2.5vw,16px);--gap:clamp(18px,2vw,44px);--sideW:clamp(150px,8.5vw,215px);--sheetW:clamp(300px,23vw,520px);--stageW:max(320px,min(calc(100svh - 200px),calc(100vw - var(--sideW) - var(--sheetW) - 2 * var(--gap) - 2 * var(--pad) - 20px)));max-width:2400px;margin:0 auto;padding:clamp(16px,2vw,32px) var(--pad) 48px;display:grid;grid-template-columns:var(--sideW) minmax(0,auto) var(--sheetW);grid-template-areas:"side stage sheet";gap:var(--gap);justify-content:center;align-items:start}
 .sheet{grid-area:sheet}
 .stage{grid-area:stage;width:var(--stageW);max-width:100%}
 .frame{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(6px,1vw,10px)}
-.grip{position:absolute;right:-7px;bottom:-7px;width:26px;height:26px;border-radius:50%;background:var(--card);border:1px solid var(--rule);box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:nwse-resize;touch-action:none;display:grid;place-items:center;z-index:6;padding:0}
-.grip svg{width:12px;height:12px;stroke:var(--mute)}
+.grip{position:absolute;right:-10px;bottom:-10px;width:30px;height:30px;border-radius:50%;background:transparent;border:0;box-shadow:none;cursor:nwse-resize;touch-action:none;z-index:6;padding:0;opacity:0}
+.grip:focus-visible{opacity:1;outline:2px solid var(--acc);outline-offset:-6px}
+.grip svg{display:none}
 .frame.noeval{grid-template-columns:minmax(0,1fr)}.frame.noeval .evalbar{display:none}
 .evalbar{position:relative;width:clamp(24px,calc(var(--stageW) * .045),52px);background:#3b3936;border-radius:3px;overflow:hidden}
 .evalbar .wfill{position:absolute;left:0;right:0;bottom:0;background:#f4f1ec;transition:height .45s ease}
@@ -98,8 +108,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .btn.nav{padding:9px 12px;display:inline-flex;align-items:center;justify-content:center}
 .btn.nav svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .moves .jump{cursor:pointer}.moves .jump:hover{background:var(--soft);border-radius:4px}
-.look{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:12px;font-size:15px}
+.gear{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);color:#f4ead9;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px 12px 4px 9px;min-height:34px;font-size:14px;font-weight:600}
+.gear:hover,.gear[aria-expanded=true]{background:rgba(255,255,255,.2)}
+.gear svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7}
+.look{position:absolute;right:max(3vw,16px);top:calc(100% + 8px);z-index:50;width:min(340px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:16px;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.look[hidden]{display:none}
+.look label{justify-content:space-between}
+.look .swatches{justify-content:space-between}
+.top{position:relative;z-index:20}
 .look label{display:flex;align-items:center;gap:8px}
+.look .chk{justify-content:flex-start}
 .look select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:8px 10px;min-height:44px}
 .swatches{display:flex;gap:8px;align-items:center}
 .sw{width:44px;height:44px;border-radius:10px;border:2px solid var(--rule);padding:0;overflow:hidden;display:grid;grid-template:1fr 1fr/1fr 1fr}
@@ -156,7 +174,14 @@ h2{font-size:22px;line-height:1.1;margin:0}
 <header class="top">
   <div class="toprow">
     <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="5" fill="#ecdcbf"/><path d="M2 16h14V2H7a5 5 0 0 0-5 5zM16 30h9a5 5 0 0 0 5-5v-9H16z" fill="#b17f56"/><path d="M9 23l14-14m0 0h-8m8 0v8" stroke="#2f5bea" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Repline <small>Opening line trainer</small></div>
-    <button class="due" id="dueAll" type="button" title="Pick the best line to practise next, from any opening">Keep practising</button>
+    <button class="gear" id="setBtn" type="button" aria-expanded="false" aria-controls="look" title="Customise"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Customise</button>
+  </div>
+  <div class="look" id="look" role="dialog" aria-label="Customise" hidden>
+    <label>Theme <select id="themeSel"></select></label>
+    <label>Pieces <select id="pieceSel"></select></label>
+    <label>Sounds <select id="soundSel"></select></label>
+    <div class="swatches" role="group" aria-label="Board colour">Board <span id="boardSw" class="swatches"></span></div>
+    <label class="chk"><input type="checkbox" id="evalChk"> Eval bar <small id="evInfo" class="evinfo"></small></label>
   </div>
 </header>
 <main class="app">
@@ -171,12 +196,6 @@ h2{font-size:22px;line-height:1.1;margin:0}
       <button class="btn" id="restart" type="button">Restart<kbd>R</kbd></button>
       <button class="btn" id="flip" type="button" aria-label="Flip board">Flip</button>
       <button class="btn pri" id="next" type="button">Next line<kbd>N</kbd></button>
-    </div>
-    <div class="look">
-      <label>Pieces <select id="pieceSel"></select></label>
-      <label>Sounds <select id="soundSel"></select></label>
-      <label class="chk"><input type="checkbox" id="evalChk"> Eval bar <small id="evInfo" class="evinfo"></small></label>
-      <div class="swatches" role="group" aria-label="Board colour">Board <span id="boardSw" class="swatches"></span></div>
     </div>
   </section>
   <div class="sheet">
@@ -226,22 +245,59 @@ function knock(a, t0, {freq = 1800, q = 1.2, dur = .07, vol = .7} = {}) {
   src.buffer = buf; bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = q; g.gain.value = vol;
   src.connect(bp).connect(g).connect(a.destination); src.start(t0);
 }
+// A wooden piece landing on a board: a very short contact click, a few damped resonances of the
+// piece and board (modal synthesis), and a soft low thud. Small random variation keeps repeats natural.
+let sfxBus = null;
+function bus(a) {
+  if (sfxBus && sfxBus.context === a) return sfxBus;
+  const comp = a.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = .002; comp.release.value = .12;
+  const lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 6500;
+  lp.connect(comp).connect(a.destination); return sfxBus = lp;
+}
+function clack(a, t0, {pitch = 1, vol = 1, body = 1, bright = 1} = {}) {
+  const out = bus(a), j = () => 1 + (Math.random() - .5) * .06, p = pitch * j();
+  // contact click: 6 ms of filtered noise
+  const n = Math.floor(a.sampleRate * .012), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (a.sampleRate * .0018));
+  const src = a.createBufferSource(), hp = a.createBiquadFilter(), cg = a.createGain();
+  src.buffer = buf; hp.type = "bandpass"; hp.frequency.value = 3200 * bright * p; hp.Q.value = .8; cg.gain.value = .9 * vol;
+  src.connect(hp).connect(cg).connect(out); src.start(t0);
+  // resonant modes of the wood: frequency, level, decay seconds
+  [[620, .32, .045], [1180, .22, .03], [1930, .14, .022], [2870, .08, .015]].forEach(([f, l, dc]) => {
+    const o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.value = f * p * j();
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(l * vol, t0 + .0015); g.gain.exponentialRampToValueAtTime(.0001, t0 + dc * 3);
+    o.connect(g).connect(out); o.start(t0); o.stop(t0 + dc * 3 + .02);
+  });
+  // board thud
+  const o = a.createOscillator(), g = a.createGain(); o.type = "sine";
+  o.frequency.setValueAtTime(150 * p, t0); o.frequency.exponentialRampToValueAtTime(85 * p, t0 + .09);
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.45 * body * vol, t0 + .004); g.gain.exponentialRampToValueAtTime(.0001, t0 + .12);
+  o.connect(g).connect(out); o.start(t0); o.stop(t0 + .14);
+}
+function bell(a, t0, {f = 880, dur = .6, vol = .12} = {}) {
+  const out = bus(a);
+  [[1, 1], [2.76, .35], [5.4, .12]].forEach(([m, l]) => {
+    const o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.value = f * m;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol * l, t0 + .004); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur / m ** .5);
+    o.connect(g).connect(out); o.start(t0); o.stop(t0 + dur + .05);
+  });
+}
 const SFX = {
   wood: {
-    move: (a, t) => { knock(a, t, {freq:1500, vol:.9}); tone(a, t, {f:190, f2:120, dur:.08, vol:.35}); },
-    capture: (a, t) => { knock(a, t, {freq:1200, vol:1}); tone(a, t, {f:170, f2:100, dur:.1, vol:.4}); knock(a, t + .06, {freq:2100, vol:.6, dur:.05}); },
-    castle: (a, t) => { knock(a, t, {freq:1500, vol:.8}); knock(a, t + .11, {freq:1350, vol:.8}); },
-    check: (a, t) => { knock(a, t, {freq:1500, vol:.9}); tone(a, t + .03, {f:880, dur:.35, vol:.16, type:"triangle"}); tone(a, t + .03, {f:1320, dur:.3, vol:.08}); },
-    wrong: (a, t) => tone(a, t, {f:160, f2:110, dur:.18, vol:.25, type:"triangle"}),
-    done: (a, t) => [523, 659, 784].forEach((f, i) => tone(a, t + i * .09, {f, dur:.3, vol:.14, type:"triangle"}))
+    move: (a, t) => clack(a, t),
+    capture: (a, t) => { clack(a, t, {pitch:.93, vol:1.1, body:1.3}); clack(a, t + .045, {pitch:1.12, vol:.55, body:.3}); },
+    castle: (a, t) => { clack(a, t, {vol:.9}); clack(a, t + .13, {pitch:.95, vol:.9}); },
+    check: (a, t) => { clack(a, t, {vol:1.05}); bell(a, t + .04, {f:1046, dur:.7, vol:.07}); },
+    wrong: (a, t) => { clack(a, t, {pitch:.7, vol:.6, bright:.6}); tone(a, t + .02, {f:196, f2:150, dur:.22, vol:.12, type:"triangle"}); },
+    done: (a, t) => [523, 659, 784, 1046].forEach((f, i) => bell(a, t + i * .085, {f, dur:.55, vol:.08}))
   },
   soft: {
-    move: (a, t) => tone(a, t, {f:660, dur:.22, vol:.18}),
-    capture: (a, t) => { tone(a, t, {f:660, dur:.2, vol:.16}); tone(a, t + .07, {f:494, dur:.26, vol:.16}); },
-    castle: (a, t) => { tone(a, t, {f:587, dur:.2, vol:.15}); tone(a, t + .1, {f:740, dur:.24, vol:.15}); },
-    check: (a, t) => { tone(a, t, {f:880, dur:.4, vol:.17}); tone(a, t + .12, {f:1175, dur:.5, vol:.14}); },
-    wrong: (a, t) => tone(a, t, {f:330, f2:290, dur:.28, vol:.14}),
-    done: (a, t) => [659, 784, 988, 1319].forEach((f, i) => tone(a, t + i * .1, {f, dur:.45, vol:.12}))
+    move: (a, t) => { clack(a, t, {vol:.35, body:.4, bright:.7}); bell(a, t, {f:784, dur:.45, vol:.07}); },
+    capture: (a, t) => { clack(a, t, {vol:.4, body:.5, bright:.7}); bell(a, t, {f:659, dur:.4, vol:.07}); bell(a, t + .07, {f:494, dur:.5, vol:.07}); },
+    castle: (a, t) => { bell(a, t, {f:587, dur:.4, vol:.07}); bell(a, t + .1, {f:740, dur:.5, vol:.07}); },
+    check: (a, t) => { bell(a, t, {f:880, dur:.7, vol:.09}); bell(a, t + .12, {f:1175, dur:.8, vol:.08}); },
+    wrong: (a, t) => tone(a, t, {f:330, f2:290, dur:.28, vol:.12}),
+    done: (a, t) => [659, 784, 988, 1319].forEach((f, i) => bell(a, t + i * .1, {f, dur:.7, vol:.07}))
   },
   retro: {
     move: (a, t) => tone(a, t, {f:520, f2:780, dur:.06, vol:.1, type:"square"}),
@@ -257,6 +313,7 @@ function sfx(kind) {
   try { const a = audio(); if (a) th[kind](a, a.currentTime + .01); } catch (e) {}
 }
 const sanSound = san => !san ? "move" : /[+#]/.test(san) ? "check" : san.includes("x") ? "capture" : san.startsWith("O-O") ? "castle" : "move";
+const THEMES = [["dark","Dark"],["light","Light"],["christmas","Christmas"]];
 const BOARDS = [["brown","Brown","#ecdcbf","#b17f56"],["blue","Blue","#dee3e6","#8ca2ad"],["green","Green","#eeeed2","#769656"]];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -270,7 +327,7 @@ const STATUS = {new:"New", learning:"Learning", review:"Reviewing", mastered:"Ma
 
 /* ---------- saved progress (this browser only) ---------- */
 const KEY = "repline.v1";
-let store = {progress:{}, settings:{opening:D[0] && D[0].id, show:"new", skip:false, pieces:"maestro", board:"brown", eval:true, sound:"wood", pv:2}};
+let store = {progress:{}, settings:{opening:D[0] && D[0].id, show:"new", skip:false, pieces:"maestro", board:"brown", eval:true, sound:"wood", pv:2, theme:"dark"}};
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.progress) { const d = store.settings; store = {progress:s.progress, settings:{...d, ...s.settings}}; if ((s.settings || {}).pv !== d.pv) { store.settings.pieces = d.pieces; store.settings.pv = d.pv; } } } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 const rec = id => store.progress[id];
@@ -664,7 +721,7 @@ $("#moves").addEventListener("click", e => { const m = e.target.closest("[data-p
 $("#restart").addEventListener("click", () => startLine(line, opening));
 $("#next").addEventListener("click", doNext);
 $("#flip").addEventListener("click", () => { flipped = !flipped; buildSquares(); clearPieces(); render(); drawShapes(); });
-$("#dueAll").addEventListener("click", reviewAllDue);
+
 $("#ops").addEventListener("click", e => { const b = e.target.closest("[data-op]"); if (!b) return; const o = D[+b.dataset.op]; startLine(pickNext(o), o); });
 $("#lines").addEventListener("click", e => { const b = e.target.closest("[data-line]"); if (b) startLine(opening.lines[+b.dataset.line], opening); });
 $("#showSeg").addEventListener("click", e => {
@@ -744,6 +801,9 @@ function drawLook() {
   $("#pieceSel").innerHTML = SETS.map(([v, n]) => `<option value="${v}"${v === store.settings.pieces ? " selected" : ""}>${n}</option>`).join("");
   $("#boardSw").innerHTML = BOARDS.map(([v, n, a, b]) => `<button type="button" class="sw" data-b="${v}" aria-label="${n} board" title="${n}" aria-pressed="${v === store.settings.board}"><i style="background:${a}"></i><i style="background:${b}"></i><i style="background:${b}"></i><i style="background:${a}"></i></button>`).join("");
   document.documentElement.dataset.board = store.settings.board;
+  if (!THEMES.some(x => x[0] === store.settings.theme)) store.settings.theme = "dark";
+  document.documentElement.dataset.theme = store.settings.theme;
+  $("#themeSel").innerHTML = THEMES.map(([v, n]) => `<option value="${v}"${v === store.settings.theme ? " selected" : ""}>${n}</option>`).join("");
   if (!SOUNDS.some(x => x[0] === store.settings.sound)) store.settings.sound = "wood";
   $("#soundSel").innerHTML = SOUNDS.map(([v, n]) => `<option value="${v}"${v === store.settings.sound ? " selected" : ""}>${n}</option>`).join("");
   $("#evalChk").checked = !!store.settings.eval;
@@ -753,6 +813,11 @@ $("#evalChk").addEventListener("change", e => { store.settings.eval = e.target.c
 $("#soundSel").addEventListener("change", e => { store.settings.sound = e.target.value; save(); sfx("move"); });
 $("#pieceSel").addEventListener("change", e => { store.settings.pieces = e.target.value; save(); drawPieces(); });
 $("#boardSw").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (!b) return; store.settings.board = b.dataset.b; save(); drawLook(); });
+$("#themeSel").addEventListener("change", e => { store.settings.theme = e.target.value; save(); drawLook(); });
+const setOpen = open => { $("#look").hidden = !open; $("#setBtn").setAttribute("aria-expanded", open); };
+$("#setBtn").addEventListener("click", e => { e.stopPropagation(); setOpen($("#look").hidden); });
+document.addEventListener("pointerdown", e => { if (!$("#look").hidden && !e.target.closest("#look,#setBtn")) setOpen(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#look").hidden) { setOpen(false); $("#setBtn").focus(); } });
 drawLook();
 const stage = $(".stage"), MINW = 300;
 const maxW = () => Math.max(MINW, Math.min(2000, document.documentElement.clientWidth - 32));
