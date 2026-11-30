@@ -30,9 +30,9 @@ background-image:radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent 51%),
 background-size:240px 200px;animation:snow 18s linear infinite}
 :root[data-theme=christmas] .app{position:relative;z-index:1}
 @keyframes snow{to{transform:translateY(200px)}}
-/* Galaxy: James Webb's Carina Nebula (NASA, public domain) behind deep-space glass panels. */
+/* Galaxy: a NASA space photo (a different one each visit) behind deep-space glass panels. */
 :root[data-theme=galaxy]{color-scheme:dark;--bg:#05060f;--card:rgba(14,16,34,.82);--ink:#eef0ff;--mute:#a3a9d6;--rule:rgba(140,150,255,.18);--soft:rgba(120,130,255,.12);--wood:#0b0d22;--acc:#9fa8ff;--accb:#6c5ce7;--good:#5fe0b0;--bad:#ff7aa2}
-:root[data-theme=galaxy] body{background:linear-gradient(rgba(5,6,15,.5),rgba(5,6,15,.78)) fixed,url("https://images-assets.nasa.gov/image/carina_nebula/carina_nebula~medium.jpg") center/cover fixed,radial-gradient(ellipse at 30% 20%,#2a1f5c,#05060f 70%) fixed #05060f}
+:root[data-theme=galaxy] body{background:linear-gradient(rgba(5,6,15,.5),rgba(5,6,15,.78)) fixed,var(--space-bg,url("space/carina-cliffs.jpg")) center/cover fixed,radial-gradient(ellipse at 30% 20%,#2a1f5c,#05060f 70%) fixed #05060f}
 :root[data-theme=galaxy] .top{background:rgba(8,10,28,.75);backdrop-filter:blur(8px);border-bottom:1px solid rgba(140,150,255,.2)}
 :root[data-theme=galaxy] .card,:root[data-theme=galaxy] .look{backdrop-filter:blur(10px)}
 :root[data-theme=galaxy] .brand small{color:#b9bff0}
@@ -282,6 +282,12 @@ function sfx(kind) {
 // Browsers only allow audio after a user gesture, so decode the samples on the first tap or key.
 ["pointerdown", "keydown"].forEach(ev => addEventListener(ev, () => preloadSounds(), {once:true, capture:true}));
 const sanSound = san => !san ? "move" : /[+#]/.test(san) ? "check" : san.includes("x") ? "capture" : san.startsWith("O-O") ? "castle" : "move";
+// Galaxy theme: show the next space photo each time the site is opened.
+const SPACE_BGS = ["carina-cliffs","pillars-of-creation","iss-aurora","andromeda","tarantula-nebula","artemis-earthrise","southern-ring-nebula","whirlpool-galaxy","cassiopeia-a","iss-orbital-sunrise","cartwheel-galaxy","stephans-quintet"];
+(() => {
+  let i = 0; try { i = (parseInt(localStorage.getItem("repline-space-bg") || "-1", 10) + 1) % SPACE_BGS.length; localStorage.setItem("repline-space-bg", i); } catch (e) {}
+  document.documentElement.style.setProperty("--space-bg", `url("space/${SPACE_BGS[i]}.jpg")`);
+})();
 const THEMES = [["dark","Dark"],["light","Light"],["galaxy","Galaxy"],["christmas","Christmas"]];
 const BOARDS = [["brown","Brown","#ecdcbf","#b17f56"],["blue","Blue","#dee3e6","#8ca2ad"],["green","Green","#eeeed2","#769656"]];
 const $ = s => document.querySelector(s);
@@ -477,7 +483,7 @@ function drawOpening() {
   $("#foot").innerHTML = confirmReset
     ? `Reset all progress for ${esc(opening.name)}? <button class="btn" type="button" id="resetYes">Yes, reset</button><button class="btn" type="button" id="resetNo">Cancel</button>`
     : `Saved in this browser. <button class="link" type="button" id="resetAsk">Reset this opening</button>`;
-  $("#foot").insertAdjacentHTML("beforeend", `<details class="credits"><summary>Credits</summary>Evaluation by Stockfish 19 Lite (GPL, via the stockfish.js project by Nathan Rugg), running in your browser. Sounds from the Lichess project by the lila authors and Enigmahack (AGPLv3+, see sounds/LICENSE.md). Music by Kevin MacLeod (incompetech.com), CC BY 4.0: Angevin, Angevin B, The Britons, Dhaka, Accralate, Intrepid, Heroic Age, Desert City, Ishikari Lore, Eastern Thought, Temple of the Manes. "Hidden Caves" mix: John Oestmann, Chasing the Leviathan (CC0). See music/CREDITS.md. Galaxy theme image: NASA, ESA, CSA, STScI (James Webb Space Telescope, Carina Nebula). Piece sets from the Lichess project: cburnett (Colin M.L. Burnett), Merida (Armando Hernandez Marroquin), Alpha (Eric Bentzen), California (Jerry S.), Maestro (sadsnake1).</details>`);
+  $("#foot").insertAdjacentHTML("beforeend", `<details class="credits"><summary>Credits</summary>Evaluation by Stockfish 19 Lite (GPL, via the stockfish.js project by Nathan Rugg), running in your browser. Sounds from the Lichess project by the lila authors and Enigmahack (AGPLv3+, see sounds/LICENSE.md). Music by Kevin MacLeod (incompetech.com), CC BY 4.0: Angevin, Angevin B, The Britons, Dhaka, Accralate, Intrepid, Heroic Age, Desert City, Ishikari Lore, Eastern Thought, Temple of the Manes. "Hidden Caves" mix: John Oestmann, Chasing the Leviathan (CC0). See music/CREDITS.md. Galaxy theme images: NASA, ESA, CSA, STScI, NASA/JPL-Caltech, and NASA ISS and Artemis II crews (see space/CREDITS.md). Piece sets from the Lichess project: cburnett (Colin M.L. Burnett), Merida (Armando Hernandez Marroquin), Alpha (Eric Bentzen), California (Jerry S.), Maestro (sadsnake1).</details>`);
   fitLines();
   document.querySelectorAll("#showSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === store.settings.show)));
   $("#skip").checked = !!store.settings.skip;
