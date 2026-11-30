@@ -539,8 +539,8 @@ function attempt(from, to) {
     proceed(); return true;
   }
   mistakes++; hintLevel = Math.min(2, hintLevel + 1); sel = null;
-  sfx("wrong"); flash(to, "bad"); render();
-  setMsg("bad", hintLevel >= 2 ? "Not this line. The arrow shows the move." : "Not this line. The piece to move is highlighted.");
+  flash(to, "bad"); render();
+  setMsg("turn", hintLevel >= 2 ? "Try the arrow move." : "Try again. The piece to move is highlighted.");
   return false;
 }
 function finish() {
