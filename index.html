@@ -121,7 +121,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .gear{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);color:#f4ead9;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px 12px 4px 9px;min-height:34px;font-size:14px;font-weight:600}
 .gear:hover,.gear[aria-expanded=true]{background:rgba(255,255,255,.2)}
 .gear svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7}
-.look{position:absolute;right:max(3vw,16px);top:calc(100% + 8px);z-index:50;width:min(340px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:16px;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.look{position:absolute;right:max(3vw,16px);top:calc(100% + 8px);z-index:50;width:min(340px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:16px;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.45);max-height:calc(100svh - 70px);overflow-y:auto}
 .look[hidden]{display:none}
 .look label{justify-content:space-between}
 .look .swatches{justify-content:space-between}
@@ -204,6 +204,10 @@ h2{font-size:20px;line-height:1.15;margin:0}
     <label>Sounds <select id="soundSel"></select></label>
     <div class="swatches" role="group" aria-label="Board colour">Board <span id="boardSw" class="swatches"></span></div>
     <label class="chk"><input type="checkbox" id="evalChk"> Eval bar <small id="evInfo" class="evinfo"></small></label>
+    <h4>Music</h4>
+    <label>Track <select id="musicSel"></select></label>
+    <label>Volume <input type="range" id="musicVol" min="0" max="100" step="1" style="flex:1;max-width:190px;accent-color:var(--accb)"></label>
+    <p class="evinfo" id="musicNow" style="margin:-6px 0 0"></p>
   </div>
 </header>
 <main class="app">
@@ -290,7 +294,7 @@ const STATUS = {new:"New", learning:"Learning", review:"Reviewing", mastered:"Ma
 
 /* ---------- saved progress (this browser only) ---------- */
 const KEY = "repline.v1";
-let store = {progress:{}, settings:{opening:D[0] && D[0].id, show:"new", skip:false, pieces:"maestro", board:"brown", eval:true, sound:"standard", pv:2, sv:2, theme:"dark"}};
+let store = {progress:{}, settings:{opening:D[0] && D[0].id, show:"new", skip:false, pieces:"maestro", board:"brown", eval:true, sound:"standard", pv:2, sv:2, theme:"dark", music:"off", musicVol:35}};
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.progress) { const d = store.settings; store = {progress:s.progress, settings:{...d, ...s.settings}}; if ((s.settings || {}).pv !== d.pv) { store.settings.pieces = d.pieces; store.settings.pv = d.pv; } if ((s.settings || {}).sv !== d.sv) { store.settings.sound = d.sound; store.settings.sv = d.sv; } } } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 const rec = id => store.progress[id];
@@ -471,7 +475,7 @@ function drawOpening() {
   $("#foot").innerHTML = confirmReset
     ? `Reset all progress for ${esc(opening.name)}? <button class="btn" type="button" id="resetYes">Yes, reset</button><button class="btn" type="button" id="resetNo">Cancel</button>`
     : `Saved in this browser. <button class="link" type="button" id="resetAsk">Reset this opening</button>`;
-  $("#foot").insertAdjacentHTML("beforeend", `<details class="credits"><summary>Credits</summary>Evaluation by Stockfish 19 Lite (GPL, via the stockfish.js project by Nathan Rugg), running in your browser. Sounds from the Lichess project by the lila authors and Enigmahack (AGPLv3+, see sounds/LICENSE.md). Galaxy theme image: NASA, ESA, CSA, STScI (James Webb Space Telescope, Carina Nebula). Piece sets from the Lichess project: cburnett (Colin M.L. Burnett), Merida (Armando Hernandez Marroquin), Alpha (Eric Bentzen), California (Jerry S.), Maestro (sadsnake1).</details>`);
+  $("#foot").insertAdjacentHTML("beforeend", `<details class="credits"><summary>Credits</summary>Evaluation by Stockfish 19 Lite (GPL, via the stockfish.js project by Nathan Rugg), running in your browser. Sounds from the Lichess project by the lila authors and Enigmahack (AGPLv3+, see sounds/LICENSE.md). Music by Kevin MacLeod (incompetech.com), CC BY 4.0: Angevin, The Britons, Dhaka, Accralate, Intrepid, Heroic Age. Galaxy theme image: NASA, ESA, CSA, STScI (James Webb Space Telescope, Carina Nebula). Piece sets from the Lichess project: cburnett (Colin M.L. Burnett), Merida (Armando Hernandez Marroquin), Alpha (Eric Bentzen), California (Jerry S.), Maestro (sadsnake1).</details>`);
   fitLines();
   document.querySelectorAll("#showSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === store.settings.show)));
   $("#skip").checked = !!store.settings.skip;
@@ -781,6 +785,33 @@ $("#evalChk").addEventListener("change", e => { store.settings.eval = e.target.c
 $("#soundSel").addEventListener("change", e => { store.settings.sound = e.target.value; save(); preloadSounds(); sfx("move"); });
 $("#pieceSel").addEventListener("change", e => { store.settings.pieces = e.target.value; save(); drawPieces(); });
 $("#boardSw").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (!b) return; store.settings.board = b.dataset.b; save(); drawLook(); });
+/* ---------- background music: Kevin MacLeod, CC BY 4.0 (music/CREDITS.md) ---------- */
+const TRACKS = [["angevin","Angevin","Renaissance lute and choir"],["the-britons","The Britons","Celtic folk"],["dhaka","Dhaka","Indian sarod"],["accralate","Accralate","West African guitar"],["intrepid","Intrepid","Orchestral adventure"],["heroic-age","Heroic Age","Orchestral, epic"]];
+const bgm = new Audio(); bgm.preload = "none";
+let bgmIdx = -1;
+function musicPick() {
+  const m = store.settings.music;
+  if (m === "shuffle") { let i; do { i = Math.floor(Math.random() * TRACKS.length); } while (TRACKS.length > 1 && i === bgmIdx); return i; }
+  return TRACKS.findIndex(t => t[0] === m);
+}
+function musicPlay(fresh) {
+  if (store.settings.music === "off") { bgm.pause(); $("#musicNow").textContent = ""; return; }
+  if (fresh || bgmIdx < 0 || bgm.ended) { bgmIdx = musicPick(); if (bgmIdx < 0) return; bgm.src = `music/${TRACKS[bgmIdx][0]}.mp3`; }
+  bgm.loop = store.settings.music !== "shuffle";
+  bgm.volume = store.settings.musicVol / 100;
+  $("#musicNow").textContent = `Now playing: ${TRACKS[bgmIdx][1]} by Kevin MacLeod`;
+  bgm.play().catch(() => {});
+}
+bgm.addEventListener("ended", () => { if (store.settings.music === "shuffle") musicPlay(true); });
+function drawMusic() {
+  $("#musicSel").innerHTML = [["off","Off"],["shuffle","Shuffle all"], ...TRACKS.map(t => [t[0], `${t[1]} (${t[2]})`])].map(([v, n]) => `<option value="${v}"${v === store.settings.music ? " selected" : ""}>${n}</option>`).join("");
+  $("#musicVol").value = store.settings.musicVol;
+}
+$("#musicSel").addEventListener("change", e => { store.settings.music = e.target.value; save(); musicPlay(true); });
+$("#musicVol").addEventListener("input", e => { store.settings.musicVol = +e.target.value; bgm.volume = store.settings.musicVol / 100; save(); });
+// Browsers block autoplay, so resume a saved music choice on the first tap or key press.
+["pointerdown", "keydown"].forEach(ev => addEventListener(ev, () => { if (store.settings.music !== "off" && bgm.paused) musicPlay(false); }, {once:true, capture:true}));
+drawMusic();
 $("#themeSel").addEventListener("change", e => { store.settings.theme = e.target.value; save(); drawLook(); });
 const setOpen = open => { $("#look").hidden = !open; $("#setBtn").setAttribute("aria-expanded", open); };
 $("#setBtn").addEventListener("click", e => { e.stopPropagation(); setOpen($("#look").hidden); });
