@@ -786,7 +786,25 @@ $("#soundSel").addEventListener("change", e => { store.settings.sound = e.target
 $("#pieceSel").addEventListener("change", e => { store.settings.pieces = e.target.value; save(); drawPieces(); });
 $("#boardSw").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (!b) return; store.settings.board = b.dataset.b; save(); drawLook(); });
 /* ---------- background music: Kevin MacLeod, CC BY 4.0 (music/CREDITS.md) ---------- */
-const TRACKS = [["angevin","Angevin","Renaissance lute and choir"],["the-britons","The Britons","Celtic folk"],["dhaka","Dhaka","Indian sarod"],["accralate","Accralate","West African guitar"],["intrepid","Intrepid","Orchestral adventure"],["heroic-age","Heroic Age","Orchestral, epic"]];
+const TRACKS = [["angevin","Angevin","Renaissance lute and choir","4:41"],["the-britons","The Britons","Celtic folk","5:07"],["dhaka","Dhaka","Indian sarod","4:08"],["accralate","Accralate","West African guitar","5:05"],["intrepid","Intrepid","Orchestral adventure","3:11"],["heroic-age","Heroic Age","Orchestral, epic","1:37"]];
+// Ambient noise is generated in the browser (soft brown noise), so it loops with no gap and needs no file.
+let amb = null;
+function ambientOn() {
+  const a = audio(); if (!a) return;
+  if (!amb) {
+    const len = a.sampleRate * 8, buf = a.createBuffer(2, len, a.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); let last = 0; for (let i = 0; i < len; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.2; } }
+    // crossfade the end into the start so the loop point is seamless
+    const xf = a.sampleRate * .5; for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < xf; i++) { const t = i / xf; d[i] = d[i] * t + d[len - xf + i] * (1 - t); } }
+    const src = a.createBufferSource(), lp = a.createBiquadFilter(), g = a.createGain();
+    src.buffer = buf; src.loop = true; src.loopStart = 0; src.loopEnd = (len - xf) / a.sampleRate;
+    lp.type = "lowpass"; lp.frequency.value = 1000; g.gain.value = 0;
+    src.connect(lp).connect(g).connect(a.destination); src.start();
+    amb = {src, g};
+  }
+  amb.g.gain.setTargetAtTime(store.settings.musicVol / 100 * .9, a.currentTime, .4);
+}
+function ambientOff() { if (amb && actx) amb.g.gain.setTargetAtTime(0, actx.currentTime, .2); }
 const bgm = new Audio(); bgm.preload = "none";
 let bgmIdx = -1;
 function musicPick() {
@@ -795,7 +813,9 @@ function musicPick() {
   return TRACKS.findIndex(t => t[0] === m);
 }
 function musicPlay(fresh) {
-  if (store.settings.music === "off") { bgm.pause(); $("#musicNow").textContent = ""; return; }
+  if (store.settings.music === "off") { bgm.pause(); ambientOff(); $("#musicNow").textContent = ""; return; }
+  if (store.settings.music === "ambient") { bgm.pause(); ambientOn(); $("#musicNow").textContent = "Now playing: ambient noise (endless loop)"; return; }
+  ambientOff();
   if (fresh || bgmIdx < 0 || bgm.ended) { bgmIdx = musicPick(); if (bgmIdx < 0) return; bgm.src = `music/${TRACKS[bgmIdx][0]}.mp3`; }
   bgm.loop = store.settings.music !== "shuffle";
   bgm.volume = store.settings.musicVol / 100;
@@ -804,11 +824,11 @@ function musicPlay(fresh) {
 }
 bgm.addEventListener("ended", () => { if (store.settings.music === "shuffle") musicPlay(true); });
 function drawMusic() {
-  $("#musicSel").innerHTML = [["off","Off"],["shuffle","Shuffle all"], ...TRACKS.map(t => [t[0], `${t[1]} (${t[2]})`])].map(([v, n]) => `<option value="${v}"${v === store.settings.music ? " selected" : ""}>${n}</option>`).join("");
+  $("#musicSel").innerHTML = [["off","Off"],["shuffle","Shuffle all (23:50 total)"],["ambient","Ambient noise (endless)"], ...TRACKS.map(t => [t[0], `${t[1]} · ${t[3]} (${t[2]})`])].map(([v, n]) => `<option value="${v}"${v === store.settings.music ? " selected" : ""}>${n}</option>`).join("");
   $("#musicVol").value = store.settings.musicVol;
 }
 $("#musicSel").addEventListener("change", e => { store.settings.music = e.target.value; save(); musicPlay(true); });
-$("#musicVol").addEventListener("input", e => { store.settings.musicVol = +e.target.value; bgm.volume = store.settings.musicVol / 100; save(); });
+$("#musicVol").addEventListener("input", e => { store.settings.musicVol = +e.target.value; bgm.volume = store.settings.musicVol / 100; if (store.settings.music === "ambient") ambientOn(); save(); });
 // Browsers block autoplay, so resume a saved music choice on the first tap or key press.
 ["pointerdown", "keydown"].forEach(ev => addEventListener(ev, () => { if (store.settings.music !== "off" && bgm.paused) musicPlay(false); }, {once:true, capture:true}));
 drawMusic();
