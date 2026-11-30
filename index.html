@@ -475,7 +475,7 @@ function drawOpening() {
   $("#foot").innerHTML = confirmReset
     ? `Reset all progress for ${esc(opening.name)}? <button class="btn" type="button" id="resetYes">Yes, reset</button><button class="btn" type="button" id="resetNo">Cancel</button>`
     : `Saved in this browser. <button class="link" type="button" id="resetAsk">Reset this opening</button>`;
-  $("#foot").insertAdjacentHTML("beforeend", `<details class="credits"><summary>Credits</summary>Evaluation by Stockfish 19 Lite (GPL, via the stockfish.js project by Nathan Rugg), running in your browser. Sounds from the Lichess project by the lila authors and Enigmahack (AGPLv3+, see sounds/LICENSE.md). Music by Kevin MacLeod (incompetech.com), CC BY 4.0: Angevin, The Britons, Dhaka, Accralate, Intrepid, Heroic Age. Galaxy theme image: NASA, ESA, CSA, STScI (James Webb Space Telescope, Carina Nebula). Piece sets from the Lichess project: cburnett (Colin M.L. Burnett), Merida (Armando Hernandez Marroquin), Alpha (Eric Bentzen), California (Jerry S.), Maestro (sadsnake1).</details>`);
+  $("#foot").insertAdjacentHTML("beforeend", `<details class="credits"><summary>Credits</summary>Evaluation by Stockfish 19 Lite (GPL, via the stockfish.js project by Nathan Rugg), running in your browser. Sounds from the Lichess project by the lila authors and Enigmahack (AGPLv3+, see sounds/LICENSE.md). Music by Kevin MacLeod (incompetech.com), CC BY 4.0: Angevin, Angevin B, The Britons, Dhaka, Accralate, Intrepid, Heroic Age, Desert City, Ishikari Lore, Eastern Thought, Temple of the Manes. "Hidden Caves" mix: John Oestmann, Chasing the Leviathan (CC0). See music/CREDITS.md. Galaxy theme image: NASA, ESA, CSA, STScI (James Webb Space Telescope, Carina Nebula). Piece sets from the Lichess project: cburnett (Colin M.L. Burnett), Merida (Armando Hernandez Marroquin), Alpha (Eric Bentzen), California (Jerry S.), Maestro (sadsnake1).</details>`);
   fitLines();
   document.querySelectorAll("#showSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === store.settings.show)));
   $("#skip").checked = !!store.settings.skip;
@@ -786,7 +786,7 @@ $("#soundSel").addEventListener("change", e => { store.settings.sound = e.target
 $("#pieceSel").addEventListener("change", e => { store.settings.pieces = e.target.value; save(); drawPieces(); });
 $("#boardSw").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (!b) return; store.settings.board = b.dataset.b; save(); drawLook(); });
 /* ---------- background music: Kevin MacLeod, CC BY 4.0 (music/CREDITS.md) ---------- */
-const TRACKS = [["angevin","Angevin","Renaissance lute and choir","4:41"],["the-britons","The Britons","Celtic folk","5:07"],["dhaka","Dhaka","Indian sarod","4:08"],["accralate","Accralate","West African guitar","5:05"],["intrepid","Intrepid","Orchestral adventure","3:11"],["heroic-age","Heroic Age","Orchestral, epic","1:37"]];
+const TRACKS = [["hidden-caves","Hidden Caves","soft flute and strings, John Oestmann","37:26"],["quiet-garden","Quiet Garden","soft lute and koto, Kevin MacLeod","38:37"],["angevin","Angevin","Renaissance lute and choir","4:41"],["the-britons","The Britons","Celtic folk","5:07"],["dhaka","Dhaka","Indian sarod","4:08"],["accralate","Accralate","West African guitar","5:05"],["intrepid","Intrepid","Orchestral adventure","3:11"],["heroic-age","Heroic Age","Orchestral, epic","1:37"]];
 // Ambient noise is generated in the browser (soft brown noise), so it loops with no gap and needs no file.
 let amb = null;
 function ambientOn() {
@@ -819,12 +819,12 @@ function musicPlay(fresh) {
   if (fresh || bgmIdx < 0 || bgm.ended) { bgmIdx = musicPick(); if (bgmIdx < 0) return; bgm.src = `music/${TRACKS[bgmIdx][0]}.mp3`; }
   bgm.loop = store.settings.music !== "shuffle";
   bgm.volume = store.settings.musicVol / 100;
-  $("#musicNow").textContent = `Now playing: ${TRACKS[bgmIdx][1]} by Kevin MacLeod`;
+  $("#musicNow").textContent = `Now playing: ${TRACKS[bgmIdx][1]}${TRACKS[bgmIdx][0] === "hidden-caves" ? " (John Oestmann)" : " (Kevin MacLeod)"}`;
   bgm.play().catch(() => {});
 }
 bgm.addEventListener("ended", () => { if (store.settings.music === "shuffle") musicPlay(true); });
 function drawMusic() {
-  $("#musicSel").innerHTML = [["off","Off"],["shuffle","Shuffle all (23:50 total)"],["ambient","Ambient noise (endless)"], ...TRACKS.map(t => [t[0], `${t[1]} · ${t[3]} (${t[2]})`])].map(([v, n]) => `<option value="${v}"${v === store.settings.music ? " selected" : ""}>${n}</option>`).join("");
+  $("#musicSel").innerHTML = [["off","Off"],["shuffle","Shuffle all (1:39:53 total)"],["ambient","Ambient noise (endless)"], ...TRACKS.map(t => [t[0], `${t[1]} · ${t[3]} (${t[2]})`])].map(([v, n]) => `<option value="${v}"${v === store.settings.music ? " selected" : ""}>${n}</option>`).join("");
   $("#musicVol").value = store.settings.musicVol;
 }
 $("#musicSel").addEventListener("change", e => { store.settings.music = e.target.value; save(); musicPlay(true); });
