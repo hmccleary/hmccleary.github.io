@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Repline opening trainer</title>
+<title>Repline · Chess Opening Trainer</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,6 +30,12 @@ background-image:radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent 51%),
 background-size:240px 200px;animation:snow 18s linear infinite}
 :root[data-theme=christmas] .app{position:relative;z-index:1}
 @keyframes snow{to{transform:translateY(200px)}}
+/* Galaxy: James Webb's Carina Nebula (NASA, public domain) behind deep-space glass panels. */
+:root[data-theme=galaxy]{color-scheme:dark;--bg:#05060f;--card:rgba(14,16,34,.82);--ink:#eef0ff;--mute:#a3a9d6;--rule:rgba(140,150,255,.18);--soft:rgba(120,130,255,.12);--wood:#0b0d22;--acc:#9fa8ff;--accb:#6c5ce7;--good:#5fe0b0;--bad:#ff7aa2}
+:root[data-theme=galaxy] body{background:linear-gradient(rgba(5,6,15,.5),rgba(5,6,15,.78)) fixed,url("https://images-assets.nasa.gov/image/carina_nebula/carina_nebula~medium.jpg") center/cover fixed,radial-gradient(ellipse at 30% 20%,#2a1f5c,#05060f 70%) fixed #05060f}
+:root[data-theme=galaxy] .top{background:rgba(8,10,28,.75);backdrop-filter:blur(8px);border-bottom:1px solid rgba(140,150,255,.2)}
+:root[data-theme=galaxy] .card,:root[data-theme=galaxy] .look{backdrop-filter:blur(10px)}
+:root[data-theme=galaxy] .brand small{color:#b9bff0}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -41,16 +47,20 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .brand small{font-weight:400;font-size:12.5px;color:#cdbda6}
 .due{margin-left:auto;background:#f4ead9;color:var(--wood);border:0;border-radius:999px;padding:9px 16px;font-weight:700;min-height:44px}
 .due[disabled]{opacity:.6;cursor:default}
-.side{grid-area:side;display:flex;flex-direction:column;gap:4px;position:sticky;top:16px}
-.side h3{margin:12px 0 4px;font-size:14px;font-weight:600;color:var(--mute)}
+.side{grid-area:side;display:flex;flex-direction:column;gap:2px;position:sticky;top:16px;max-height:calc(100svh - 32px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--rule) transparent;padding-right:4px}
+.side h3{display:flex;justify-content:space-between;align-items:baseline;margin:14px 10px 4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.side h3 small{font-size:11px;font-weight:600;letter-spacing:0;opacity:.8}
 .side h3:first-child{margin-top:0}
-.op{background:transparent;border:1px solid transparent;border-radius:10px;padding:8px 10px;text-align:left;min-height:44px;line-height:1.25;width:100%}
-.op b{display:block;font-weight:700;font-size:14px}
-.op span{display:block;font-size:12px;color:var(--mute);margin-top:2px}
-.op .mini{display:flex;height:4px;border-radius:9px;overflow:hidden;background:var(--soft);margin-top:7px}
+.op{position:relative;display:block;background:transparent;border:0;border-radius:8px;padding:7px 10px 9px;text-align:left;min-height:40px;line-height:1.2;width:100%;color:var(--mute)}
+.op .t{display:flex;align-items:baseline;gap:6px}
+.op b{flex:1;font-weight:600;font-size:14px;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.op .c{font-size:11px;font-variant-numeric:tabular-nums;color:var(--mute)}
+.op .sub{display:block;font-size:12px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op .mini{display:flex;height:2px;border-radius:9px;overflow:hidden;background:var(--rule);margin-top:6px}
 .op .mini i{display:block}
 .op:hover{background:var(--soft)}
-.op[aria-pressed=true]{background:var(--card);border-color:var(--rule);box-shadow:inset 3px 0 0 var(--frame)}
+.op[aria-pressed=true]{background:var(--soft)}
+.op[aria-pressed=true]::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--acc)}
 /* Sizes follow the viewport: the board takes what height allows, capped by the width left after the side columns. */
 .app{--pad:max(2.5vw,16px);--gap:clamp(18px,2vw,44px);--sideW:clamp(150px,8.5vw,215px);--sheetW:clamp(300px,23vw,520px);--stageW:max(320px,min(calc(100svh - 200px),calc(100vw - var(--sideW) - var(--sheetW) - 2 * var(--gap) - 2 * var(--pad) - 20px)));max-width:2400px;margin:0 auto;padding:clamp(16px,2vw,32px) var(--pad) 48px;display:grid;grid-template-columns:var(--sideW) minmax(0,auto) var(--sheetW);grid-template-areas:"side stage sheet";gap:var(--gap);justify-content:center;align-items:start}
 .sheet{grid-area:sheet}
@@ -118,6 +128,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .top{position:relative;z-index:20}
 .look label{display:flex;align-items:center;gap:8px}
 .look .chk{justify-content:flex-start}
+.look h4{margin:4px 0 -4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.look h4:not(:first-child){border-top:1px solid var(--rule);padding-top:12px}
+.look .seg{display:flex}.look .seg button{flex:1}
 .look select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:8px 10px;min-height:44px}
 .swatches{display:flex;gap:8px;align-items:center}
 .sw{width:44px;height:44px;border-radius:10px;border:2px solid var(--rule);padding:0;overflow:hidden;display:grid;grid-template:1fr 1fr/1fr 1fr}
@@ -127,7 +140,9 @@ kbd{font:600 12px/1 Archivo,sans-serif;border:1px solid var(--rule);border-radiu
 .card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px 20px}
 .meta{margin:0;color:var(--mute);font-size:14px}
 h1{font-size:clamp(24px,2.6vw,32px);line-height:1.08;margin:4px 0 12px;text-wrap:balance;letter-spacing:-.01em}
-h2{font-size:22px;line-height:1.1;margin:0}
+h2{font-size:20px;line-height:1.15;margin:0}
+.ophead{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
+.pill{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);border:1px solid var(--rule);border-radius:99px;padding:2px 8px}
 .moves{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:2.4em 1fr 1fr;font-variant-numeric:tabular-nums;border-top:1px solid var(--rule)}
 .moves li{display:contents}
 .moves span{padding:5px 8px;border-bottom:1px solid var(--rule)}
@@ -137,12 +152,12 @@ h2{font-size:22px;line-height:1.1;margin:0}
 .moves .wait{color:var(--mute)}
 .notes{margin:14px 0 0;padding:12px 14px;background:var(--soft);border-radius:10px}
 .result{margin:14px 0 0;font-weight:700}
-.opdesc{color:var(--mute);margin:6px 0 12px;font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.opdesc{color:var(--mute);margin:6px 0 12px;font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
 .opdesc.open{display:block}
-.prog{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--soft)}
+.prog{display:flex;height:4px;border-radius:99px;overflow:hidden;background:var(--soft)}
 .prog i{display:block}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:8px 0 14px}
-.legend b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.legend{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--mute);margin:8px 0 12px;font-variant-numeric:tabular-nums}
+.legend b{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .s-mastered{background:#18864b}.s-review{background:#2f5bea}.s-learning{background:#e0a020}.s-new{background:var(--rule)}
 .set{display:grid;gap:10px;margin-bottom:14px;font-size:15px}
 .seg{display:inline-flex;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
@@ -150,22 +165,24 @@ h2{font-size:22px;line-height:1.1;margin:0}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
 .chk{display:flex;gap:8px;align-items:center}
 .chk input{width:20px;height:20px;accent-color:var(--accb)}
-.lines{position:relative;list-style:none;margin:0;padding:0;max-height:420px;overflow-y:auto;border-top:1px solid var(--rule)}
-.lines button{width:100%;display:grid;grid-template-columns:12px 1.8em minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--rule);padding:9px 4px;min-height:44px;font-size:15px;line-height:1.3}
+.lines{position:relative;list-style:none;margin:0 -8px;padding:0;max-height:420px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
+.lines button{width:100%;display:grid;grid-template-columns:8px 1.6em minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;background:transparent;border:0;border-radius:8px;padding:6px 8px;min-height:36px;font-size:14px;line-height:1.3}
 .lines button:hover{background:var(--soft)}
-.lines button[aria-current=true]{background:var(--soft);font-weight:700}
-.lines .dot{width:10px;height:10px;border-radius:50%}
+.lines button[aria-current=true]{background:var(--soft);font-weight:700;color:var(--ink)}
+.lines button{color:var(--mute)}
+.lines button:hover{color:var(--ink)}
+.lines .dot{width:7px;height:7px;border-radius:50%}
 .lines .num{color:var(--mute);font-variant-numeric:tabular-nums}
 .lines .when{font-size:13px;color:var(--mute);white-space:nowrap}
 .lines .when.now{color:var(--bad);font-weight:700}
-.foot{display:flex;gap:4px 14px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--mute)}
+.foot{display:flex;gap:4px 14px;align-items:center;flex-wrap:wrap;margin-top:10px;padding-top:6px;border-top:1px solid var(--rule);font-size:12px;color:var(--mute)}
 .evinfo{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 .credits summary{cursor:pointer;min-height:32px;display:inline-flex;align-items:center;text-decoration:underline}
 .credits[open]{flex-basis:100%}
-.link{background:none;border:0;padding:8px 0;text-decoration:underline;color:var(--mute);min-height:40px}
+.link{background:none;border:0;padding:6px 0;text-decoration:underline;color:var(--mute);min-height:32px;font-size:12px}
 @media(max-width:1180px){.app{--stageW:max(300px,min(calc(100svh - 200px),calc(100vw - var(--sideW) - var(--gap) - 2 * var(--pad) - 20px)));grid-template-columns:var(--sideW) minmax(0,auto);grid-template-areas:"side stage" "side sheet"}.sheet{max-width:max(680px,var(--stageW))}}
 @media(max-width:900px){.app{--stageW:min(calc(100vw - 2 * var(--pad)),max(300px,calc(100svh - 230px)));grid-template-columns:minmax(0,1fr);grid-template-areas:"side" "stage" "sheet"}.stage{margin:0 auto}.sheet{max-width:max(620px,var(--stageW));width:100%;margin:0 auto}
-.side{position:static;flex-direction:row;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--pad));padding:0 var(--pad) 4px}.side h3{display:none}.op{flex:none;width:auto;max-width:230px}}
+.side{position:static;flex-direction:row;overflow-x:auto;max-height:none;scrollbar-width:none;margin:0 calc(-1 * var(--pad));padding:0 var(--pad) 4px}.side h3{display:none}.op{flex:none;width:auto;max-width:200px}.op[aria-pressed=true]::before{left:8px;right:8px;top:auto;bottom:0;width:auto;height:2px}}
 @media(max-width:600px){.brand small{display:none}.card{padding:16px}kbd{display:none}.btn{padding:9px 11px}}
 @media(prefers-reduced-motion:reduce){.pc{transition:none}.flash{animation-duration:.01s}}
 </style>
@@ -177,6 +194,11 @@ h2{font-size:22px;line-height:1.1;margin:0}
     <button class="gear" id="setBtn" type="button" aria-expanded="false" aria-controls="look" title="Customise"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Customise</button>
   </div>
   <div class="look" id="look" role="dialog" aria-label="Customise" hidden>
+    <h4>Practice</h4>
+    <div>Show move arrows
+      <span class="seg" id="showSeg" style="margin-top:6px"><button type="button" data-v="new">New lines</button><button type="button" data-v="always">Always</button><button type="button" data-v="never">Never</button></span></div>
+    <label class="chk"><input type="checkbox" id="skip"> Auto-play shared first moves</label>
+    <h4>Look and sound</h4>
     <label>Theme <select id="themeSel"></select></label>
     <label>Pieces <select id="pieceSel"></select></label>
     <label>Sounds <select id="soundSel"></select></label>
@@ -207,15 +229,10 @@ h2{font-size:22px;line-height:1.1;margin:0}
       <p class="notes" id="notes" hidden></p>
     </section>
     <section class="card opcard" aria-labelledby="opName">
-      <h2 id="opName"></h2>
+      <div class="ophead"><h2 id="opName"></h2><span class="pill" id="opEco"></span></div>
       <p class="opdesc" id="opDesc"></p>
       <div class="prog" id="prog"></div>
       <div class="legend" id="legend"></div>
-      <div class="set">
-        <div>Show the moves with arrows:<br>
-          <span class="seg" id="showSeg"><button type="button" data-v="new">On new lines</button><button type="button" data-v="always">Always</button><button type="button" data-v="never">Never</button></span></div>
-        <label class="chk"><input type="checkbox" id="skip"> Auto-play the opening's shared first moves</label>
-      </div>
       <ul class="lines" id="lines"></ul>
       <div class="foot" id="foot"></div>
     </section>
@@ -228,116 +245,42 @@ h2{font-size:22px;line-height:1.1;margin:0}
 const D = window.REPLINE_DATA || [];
 const PIECES = window.REPLINE_PIECES || {};
 const SETS = [["cburnett","Classic (cburnett)"],["merida","Merida"],["alpha","Alpha"],["california","California"],["maestro","Maestro"]].filter(s => PIECES[s[0]]);
-/* ---------- sounds: synthesised with Web Audio, so there are no files to load or license ---------- */
-const SOUNDS = [["classic","Classic"],["wood","Wooden board"],["soft","Soft chimes"],["retro","Retro"],["off","Off"]];
-let actx = null;
-function audio() { if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; actx = new C(); } if (actx.state === "suspended") actx.resume(); return actx; }
-function tone(a, t0, {f = 440, f2, type = "sine", dur = .15, vol = .3, attack = .004} = {}) {
-  const o = a.createOscillator(), g = a.createGain(); o.type = type;
-  o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
-  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + attack); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
-  o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + dur + .02);
-}
-function knock(a, t0, {freq = 1800, q = 1.2, dur = .07, vol = .7} = {}) {
-  const n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
-  const src = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain();
-  src.buffer = buf; bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = q; g.gain.value = vol;
-  src.connect(bp).connect(g).connect(a.destination); src.start(t0);
-}
-// A wooden piece landing on a board: a very short contact click, a few damped resonances of the
-// piece and board (modal synthesis), and a soft low thud. Small random variation keeps repeats natural.
-let sfxBus = null;
-function bus(a) {
-  if (sfxBus && sfxBus.context === a) return sfxBus;
-  const comp = a.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = .002; comp.release.value = .12;
-  const lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 6500;
-  lp.connect(comp).connect(a.destination); return sfxBus = lp;
-}
-function clack(a, t0, {pitch = 1, vol = 1, body = 1, bright = 1} = {}) {
-  const out = bus(a), j = () => 1 + (Math.random() - .5) * .06, p = pitch * j();
-  // contact click: 6 ms of filtered noise
-  const n = Math.floor(a.sampleRate * .012), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (a.sampleRate * .0018));
-  const src = a.createBufferSource(), hp = a.createBiquadFilter(), cg = a.createGain();
-  src.buffer = buf; hp.type = "bandpass"; hp.frequency.value = 3200 * bright * p; hp.Q.value = .8; cg.gain.value = .9 * vol;
-  src.connect(hp).connect(cg).connect(out); src.start(t0);
-  // resonant modes of the wood: frequency, level, decay seconds
-  [[620, .32, .045], [1180, .22, .03], [1930, .14, .022], [2870, .08, .015]].forEach(([f, l, dc]) => {
-    const o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.value = f * p * j();
-    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(l * vol, t0 + .0015); g.gain.exponentialRampToValueAtTime(.0001, t0 + dc * 3);
-    o.connect(g).connect(out); o.start(t0); o.stop(t0 + dc * 3 + .02);
-  });
-  // board thud
-  const o = a.createOscillator(), g = a.createGain(); o.type = "sine";
-  o.frequency.setValueAtTime(150 * p, t0); o.frequency.exponentialRampToValueAtTime(85 * p, t0 + .09);
-  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.45 * body * vol, t0 + .004); g.gain.exponentialRampToValueAtTime(.0001, t0 + .12);
-  o.connect(g).connect(out); o.start(t0); o.stop(t0 + .14);
-}
-function bell(a, t0, {f = 880, dur = .6, vol = .12} = {}) {
-  const out = bus(a);
-  [[1, 1], [2.76, .35], [5.4, .12]].forEach(([m, l]) => {
-    const o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.value = f * m;
-    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol * l, t0 + .004); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur / m ** .5);
-    o.connect(g).connect(out); o.start(t0); o.stop(t0 + dur + .05);
-  });
-}
-// Classic: the crisp, dry "tock" familiar from online chess sites. A hard click and a short, high
-// wooden ring with almost no low end, so it stays clean even with fast premoves.
-function tock(a, t0, {pitch = 1, vol = 1, bright = 1, ring = 1} = {}) {
-  const out = bus(a), p = pitch * (1 + (Math.random() - .5) * .03);
-  const n = Math.floor(a.sampleRate * .01), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (a.sampleRate * .0011));
-  const src = a.createBufferSource(), bp = a.createBiquadFilter(), cg = a.createGain();
-  src.buffer = buf; bp.type = "bandpass"; bp.frequency.value = 2600 * bright * p; bp.Q.value = 1.1; cg.gain.value = 1.1 * vol;
-  src.connect(bp).connect(cg).connect(out); src.start(t0);
-  [[1020, .42, .022], [2080, .16, .012], [560, .2, .03], [3150, .06, .008]].forEach(([f, l, dc]) => {
-    const o = a.createOscillator(), g = a.createGain(); o.type = "sine";
-    o.frequency.setValueAtTime(f * p * 1.03, t0); o.frequency.exponentialRampToValueAtTime(f * p, t0 + .015);
-    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(l * vol, t0 + .001); g.gain.exponentialRampToValueAtTime(.0001, t0 + dc * 3.2 * ring);
-    o.connect(g).connect(out); o.start(t0); o.stop(t0 + dc * 3.2 * ring + .02);
-  });
-}
-const SFX = {
-  classic: {
-    move: (a, t) => tock(a, t),
-    capture: (a, t) => { tock(a, t, {pitch:1.12, vol:1.15, bright:1.25, ring:.8}); tock(a, t + .022, {pitch:.9, vol:.45, ring:.7}); },
-    castle: (a, t) => { tock(a, t); tock(a, t + .085, {pitch:.96, vol:.9}); },
-    check: (a, t) => { tock(a, t, {pitch:1.05, vol:1.05}); tone(a, t + .02, {f:1568, dur:.16, vol:.09, type:"triangle"}); tone(a, t + .1, {f:2093, dur:.2, vol:.07, type:"triangle"}); },
-    wrong: (a, t) => tock(a, t, {pitch:.55, vol:.7, bright:.5, ring:1.3}),
-    done: (a, t) => { bell(a, t, {f:784, dur:.5, vol:.08}); bell(a, t + .12, {f:1175, dur:.7, vol:.08}); }
-  },
-  wood: {
-    move: (a, t) => clack(a, t),
-    capture: (a, t) => { clack(a, t, {pitch:.93, vol:1.1, body:1.3}); clack(a, t + .045, {pitch:1.12, vol:.55, body:.3}); },
-    castle: (a, t) => { clack(a, t, {vol:.9}); clack(a, t + .13, {pitch:.95, vol:.9}); },
-    check: (a, t) => { clack(a, t, {vol:1.05}); bell(a, t + .04, {f:1046, dur:.7, vol:.07}); },
-    wrong: (a, t) => { clack(a, t, {pitch:.7, vol:.6, bright:.6}); tone(a, t + .02, {f:196, f2:150, dur:.22, vol:.12, type:"triangle"}); },
-    done: (a, t) => [523, 659, 784, 1046].forEach((f, i) => bell(a, t + i * .085, {f, dur:.55, vol:.08}))
-  },
-  soft: {
-    move: (a, t) => { clack(a, t, {vol:.35, body:.4, bright:.7}); bell(a, t, {f:784, dur:.45, vol:.07}); },
-    capture: (a, t) => { clack(a, t, {vol:.4, body:.5, bright:.7}); bell(a, t, {f:659, dur:.4, vol:.07}); bell(a, t + .07, {f:494, dur:.5, vol:.07}); },
-    castle: (a, t) => { bell(a, t, {f:587, dur:.4, vol:.07}); bell(a, t + .1, {f:740, dur:.5, vol:.07}); },
-    check: (a, t) => { bell(a, t, {f:880, dur:.7, vol:.09}); bell(a, t + .12, {f:1175, dur:.8, vol:.08}); },
-    wrong: (a, t) => tone(a, t, {f:330, f2:290, dur:.28, vol:.12}),
-    done: (a, t) => [659, 784, 988, 1319].forEach((f, i) => bell(a, t + i * .1, {f, dur:.7, vol:.07}))
-  },
-  retro: {
-    move: (a, t) => tone(a, t, {f:520, f2:780, dur:.06, vol:.1, type:"square"}),
-    capture: (a, t) => tone(a, t, {f:900, f2:180, dur:.14, vol:.12, type:"square"}),
-    castle: (a, t) => { tone(a, t, {f:520, dur:.05, vol:.1, type:"square"}); tone(a, t + .07, {f:780, dur:.05, vol:.1, type:"square"}); },
-    check: (a, t) => { tone(a, t, {f:988, dur:.07, vol:.11, type:"square"}); tone(a, t + .09, {f:988, dur:.12, vol:.11, type:"square"}); },
-    wrong: (a, t) => tone(a, t, {f:140, dur:.2, vol:.12, type:"sawtooth"}),
-    done: (a, t) => [523, 659, 784, 1047].forEach((f, i) => tone(a, t + i * .07, {f, dur:.08, vol:.1, type:"square"}))
-  }
+/* ---------- sounds: recorded samples from the Lichess project (AGPLv3+, see sounds/LICENSE.md) ---------- */
+const SOUNDS = [["standard","Standard (wood)"],["piano","Piano"],["nes","Retro"],["futuristic","Futuristic"],["off","Off"]];
+const SND_FILES = {
+  standard: {move:"standard/Move", capture:"standard/Capture", castle:"standard/Move", check:"standard/Move"},
+  piano: {move:"piano/Move", capture:"piano/Capture", castle:"piano/Move", check:"piano/Check"},
+  nes: {move:"nes/Move", capture:"nes/Capture", castle:"nes/Move", check:"nes/Check"},
+  futuristic: {move:"futuristic/Move", capture:"futuristic/Capture", castle:"futuristic/Move", check:"futuristic/Check"}
 };
-function sfx(kind) {
-  const th = SFX[store.settings.sound]; if (!th || !th[kind]) return;
-  try { const a = audio(); if (a) th[kind](a, a.currentTime + .01); } catch (e) {}
+const SND_SHARED = {wrong:"Error", done:"Confirmation"};
+let actx = null;
+const sndBuf = {}, sndLoad = {};
+function audio() { if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; actx = new C(); } if (actx.state === "suspended") actx.resume(); return actx; }
+function loadSnd(path) {
+  if (!sndLoad[path]) sndLoad[path] = fetch(`sounds/${path}.mp3`).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => audio().decodeAudioData(b, ok, no))).then(buf => sndBuf[path] = buf).catch(() => null);
+  return sndLoad[path];
 }
+function preloadSounds() {
+  const set = SND_FILES[store.settings.sound]; if (!set || !audio()) return;
+  [...Object.values(set), ...Object.values(SND_SHARED)].forEach(loadSnd);
+}
+function playSnd(path, vol = 1) {
+  const a = audio(); if (!a) return;
+  const go = buf => { if (!buf) return; const s = a.createBufferSource(), g = a.createGain(); s.buffer = buf; g.gain.value = vol; s.connect(g).connect(a.destination); s.start(); };
+  if (sndBuf[path]) go(sndBuf[path]); else loadSnd(path).then(go);
+}
+function sfx(kind) {
+  const set = SND_FILES[store.settings.sound]; if (!set) return;
+  try {
+    if (kind === "castle") { playSnd(set.move); setTimeout(() => playSnd(set.move, .8), 90); return; }
+    const path = set[kind] || SND_SHARED[kind]; if (path) playSnd(path, kind === "wrong" ? .6 : 1);
+  } catch (e) {}
+}
+// Browsers only allow audio after a user gesture, so decode the samples on the first tap or key.
+["pointerdown", "keydown"].forEach(ev => addEventListener(ev, () => preloadSounds(), {once:true, capture:true}));
 const sanSound = san => !san ? "move" : /[+#]/.test(san) ? "check" : san.includes("x") ? "capture" : san.startsWith("O-O") ? "castle" : "move";
-const THEMES = [["dark","Dark"],["light","Light"],["christmas","Christmas"]];
+const THEMES = [["dark","Dark"],["light","Light"],["galaxy","Galaxy"],["christmas","Christmas"]];
 const BOARDS = [["brown","Brown","#ecdcbf","#b17f56"],["blue","Blue","#dee3e6","#8ca2ad"],["green","Green","#eeeed2","#769656"]];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -351,7 +294,7 @@ const STATUS = {new:"New", learning:"Learning", review:"Reviewing", mastered:"Ma
 
 /* ---------- saved progress (this browser only) ---------- */
 const KEY = "repline.v1";
-let store = {progress:{}, settings:{opening:D[0] && D[0].id, show:"new", skip:false, pieces:"maestro", board:"brown", eval:true, sound:"classic", pv:2, sv:1, theme:"dark"}};
+let store = {progress:{}, settings:{opening:D[0] && D[0].id, show:"new", skip:false, pieces:"maestro", board:"brown", eval:true, sound:"standard", pv:2, sv:2, theme:"dark"}};
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.progress) { const d = store.settings; store = {progress:s.progress, settings:{...d, ...s.settings}}; if ((s.settings || {}).pv !== d.pv) { store.settings.pieces = d.pieces; store.settings.pv = d.pv; } if ((s.settings || {}).sv !== d.sv) { store.settings.sound = d.sound; store.settings.sv = d.sv; } } } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 const rec = id => store.progress[id];
@@ -488,7 +431,7 @@ function drawMoves() {
 }
 function drawLineCard() {
   const idx = opening.lines.indexOf(line) + 1, st = statusOf(line.id);
-  $("#lineMeta").textContent = `Line ${idx} of ${opening.lines.length} · you play ${opening.side} · ${STATUS[st]}`;
+  $("#lineMeta").textContent = `Line ${idx} of ${opening.lines.length} · ${STATUS[st]}`;
   $("#lineName").textContent = line.name;
   drawMoves();
   const res = $("#result"), notes = $("#notes");
@@ -513,7 +456,9 @@ function fitLines() {
 }
 window.addEventListener("resize", fitLines);
 function drawOpening() {
-  $("#opName").textContent = `${opening.name} (${opening.side}, ${opening.eco})`;
+  $("#opName").textContent = opening.name;
+  document.title = `${opening.name} · Repline Chess Trainer`;
+  $("#opEco").textContent = `${opening.side} · ${opening.eco}`;
   $("#opDesc").textContent = opening.desc;
   const counts = {mastered:0, review:0, learning:0, new:0};
   opening.lines.forEach(l => counts[statusOf(l.id)]++);
@@ -530,7 +475,7 @@ function drawOpening() {
   $("#foot").innerHTML = confirmReset
     ? `Reset all progress for ${esc(opening.name)}? <button class="btn" type="button" id="resetYes">Yes, reset</button><button class="btn" type="button" id="resetNo">Cancel</button>`
     : `Saved in this browser. <button class="link" type="button" id="resetAsk">Reset this opening</button>`;
-  $("#foot").insertAdjacentHTML("beforeend", `<details class="credits"><summary>Credits</summary>Evaluation by Stockfish 19 Lite (GPL, via the stockfish.js project by Nathan Rugg), running in your browser. Piece sets from the Lichess project: cburnett (Colin M.L. Burnett), Merida (Armando Hernandez Marroquin), Alpha (Eric Bentzen), California (Jerry S.), Maestro (sadsnake1).</details>`);
+  $("#foot").insertAdjacentHTML("beforeend", `<details class="credits"><summary>Credits</summary>Evaluation by Stockfish 19 Lite (GPL, via the stockfish.js project by Nathan Rugg), running in your browser. Sounds from the Lichess project by the lila authors and Enigmahack (AGPLv3+, see sounds/LICENSE.md). Galaxy theme image: NASA, ESA, CSA, STScI (James Webb Space Telescope, Carina Nebula). Piece sets from the Lichess project: cburnett (Colin M.L. Burnett), Merida (Armando Hernandez Marroquin), Alpha (Eric Bentzen), California (Jerry S.), Maestro (sadsnake1).</details>`);
   fitLines();
   document.querySelectorAll("#showSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === store.settings.show)));
   $("#skip").checked = !!store.settings.skip;
@@ -540,10 +485,13 @@ function drawOps() {
     const n = o.lines.length, c = {mastered:0, review:0, learning:0, new:0};
     o.lines.forEach(l => c[statusOf(l.id)]++);
     const mini = ["mastered", "review", "learning"].map(k => `<i class="s-${k}" style="width:${c[k] / n * 100}%"></i>`).join("");
-    return `<button class="op" type="button" data-op="${i}" aria-pressed="${o === opening}"><b>${esc(o.name)}</b><span>${o.side === "white" ? "White" : "Black"} · ${n} lines</span><span class="mini">${mini}</span></button>`;
+    const m = /^(.*?)\s*\((.*)\)\s*$/.exec(o.name), main = m ? m[1] : o.name, sub = m ? m[2] : "";
+    const done = c.mastered + c.review;
+    return `<button class="op" type="button" data-op="${i}" aria-pressed="${o === opening}" title="${esc(o.name)} · ${n} lines"><span class="t"><b>${esc(main)}</b><span class="c">${done ? done + "/" : ""}${n}</span></span>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}<span class="mini">${mini}</span></button>`;
   };
   const group = side => D.map((o, i) => o.side === side ? item(o, i) : "").join("");
-  $("#ops").innerHTML = `<h3>You play White</h3>${group("white")}<h3>You play Black</h3>${group("black")}`;
+  const count = side => D.filter(o => o.side === side).length;
+  $("#ops").innerHTML = `<h3>White <small>${count("white")}</small></h3>${group("white")}<h3>Black <small>${count("black")}</small></h3>${group("black")}`;
 }
 function render() {
   drawPieces(); drawMarks(); drawLineCard();
@@ -828,13 +776,13 @@ function drawLook() {
   if (!THEMES.some(x => x[0] === store.settings.theme)) store.settings.theme = "dark";
   document.documentElement.dataset.theme = store.settings.theme;
   $("#themeSel").innerHTML = THEMES.map(([v, n]) => `<option value="${v}"${v === store.settings.theme ? " selected" : ""}>${n}</option>`).join("");
-  if (!SOUNDS.some(x => x[0] === store.settings.sound)) store.settings.sound = "classic";
+  if (!SOUNDS.some(x => x[0] === store.settings.sound)) store.settings.sound = "standard";
   $("#soundSel").innerHTML = SOUNDS.map(([v, n]) => `<option value="${v}"${v === store.settings.sound ? " selected" : ""}>${n}</option>`).join("");
   $("#evalChk").checked = !!store.settings.eval;
   $("#frame").classList.toggle("noeval", !store.settings.eval);
 }
 $("#evalChk").addEventListener("change", e => { store.settings.eval = e.target.checked; save(); drawLook(); evalFen = ""; requestEval(); });
-$("#soundSel").addEventListener("change", e => { store.settings.sound = e.target.value; save(); sfx("move"); });
+$("#soundSel").addEventListener("change", e => { store.settings.sound = e.target.value; save(); preloadSounds(); sfx("move"); });
 $("#pieceSel").addEventListener("change", e => { store.settings.pieces = e.target.value; save(); drawPieces(); });
 $("#boardSw").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (!b) return; store.settings.board = b.dataset.b; save(); drawLook(); });
 $("#themeSel").addEventListener("change", e => { store.settings.theme = e.target.value; save(); drawLook(); });
