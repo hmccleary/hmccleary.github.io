@@ -478,7 +478,7 @@ export function buildScene(scene, renderer, projects = []) {
   const endCap = mesh(new THREE.SphereGeometry(0.0105, 16, 10), brass); endCap.position.set(0.228, 0.006, 0); mag.add(endCap);
 
   /* ---------- nameplate ---------- */
-  const np = new THREE.Group(); np.position.set(-0.42, 0.76, -0.9); np.rotation.y = 0.12; root.add(np);
+  const np = new THREE.Group(); np.position.set(0.06, 0.76, -1.53); np.rotation.y = 0; root.add(np);
   const npBase = mesh(rbox(0.27, 0.022, 0.06, .005), walnutDark); npBase.position.y = 0.011; np.add(npBase);
   const npTex = T(1024, 200, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#e8c77a'); gr.addColorStop(.5, '#b8893a'); gr.addColorStop(1, '#d9b366');
@@ -537,6 +537,62 @@ export function buildScene(scene, renderer, projects = []) {
 
   // redraw canvas text once web fonts arrive
   const fontTexs = [...drawers.map(d => d.label.material.map), npTex];
+
+  /* ---------- chess table (links to /chess) ---------- */
+  const chessRoot = new THREE.Group(); chessRoot.position.set(0.98, 0, -0.08); chessRoot.rotation.y = -0.45; root.add(chessRoot);
+  const ctTop = mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.03, 48), walnutDark); ctTop.position.y = 0.6; chessRoot.add(ctTop);
+  const ctStem = mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.56, 20), walnutDark); ctStem.position.y = 0.3; chessRoot.add(ctStem);
+  for (let k = 0; k < 3; k++) {
+    const foot = mesh(new THREE.BoxGeometry(0.26, 0.03, 0.05), walnutDark);
+    foot.position.set(Math.cos(k * 2.094) * 0.11, 0.018, Math.sin(k * 2.094) * 0.11); foot.rotation.y = -k * 2.094; chessRoot.add(foot);
+  }
+  const boardTex = T(512, 512, (g, w, h) => {
+    g.fillStyle = '#3a2213'; g.fillRect(0, 0, w, h);
+    const m = 32, c = (w - 2 * m) / 8;
+    for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) { g.fillStyle = (r + f) % 2 ? '#5b3719' : '#d9bf8f'; g.fillRect(m + f * c, m + r * c, c, c); }
+    g.strokeStyle = '#c8a050'; g.lineWidth = 3; g.strokeRect(m - 4, m - 4, w - 2 * m + 8, h - 2 * m + 8);
+  });
+  const BS = 0.36, SQ = (BS * (512 - 64) / 512) / 8;
+  const board = mesh(rbox(BS, 0.022, BS, .004), [walnutDark, walnutDark, new THREE.MeshStandardMaterial({ map: boardTex, roughness: .45 }), walnutDark, walnutDark, walnutDark]);
+  board.position.y = 0.626; chessRoot.add(board);
+  const ivory = new THREE.MeshStandardMaterial({ color: 0xeee3c8, roughness: .35 });
+  const ebony = new THREE.MeshStandardMaterial({ color: 0x17120e, roughness: .3, metalness: .1 });
+  const prof = {
+    P: [[0,0],[.42,0],[.42,.08],[.3,.14],[.16,.3],[.13,.55],[.22,.62],[.13,.66],[.24,.82],[.2,.95],[0,1]],
+    R: [[0,0],[.45,0],[.45,.1],[.33,.18],[.27,.3],[.27,.78],[.36,.82],[.36,1],[0,1]],
+    B: [[0,0],[.43,0],[.43,.08],[.3,.15],[.15,.4],[.13,.62],[.24,.66],[.14,.7],[.22,.85],[.12,.98],[.05,1.02],[0,1.05]],
+    Q: [[0,0],[.46,0],[.46,.08],[.33,.14],[.17,.4],[.14,.7],[.28,.74],[.17,.78],[.3,.95],[.16,1],[.08,1.06],[0,1.08]],
+    K: [[0,0],[.46,0],[.46,.08],[.33,.14],[.17,.4],[.15,.72],[.28,.76],[.17,.8],[.27,.98],[.02,1.02],[0,1.02]],
+    N: [[0,0],[.44,0],[.44,.08],[.32,.15],[.22,.3],[0,.32]],
+  };
+  const lathe = (k) => new THREE.LatheGeometry(prof[k].map(([x, y]) => new THREE.Vector2(x, y)), 20);
+  const hts = { P: 0.034, R: 0.04, N: 0.046, B: 0.05, Q: 0.058, K: 0.064 };
+  const piece = (k, white, f, r, tip = 0) => {
+    const g = new THREE.Group(), mat = white ? ivory : ebony, H = hts[k], S = SQ * 0.82;
+    const body = mesh(lathe(k), mat); body.scale.set(S * 0.9, H, S * 0.9); g.add(body);
+    if (k === 'N') {
+      const head = mesh(rbox(0.3, 0.75, 0.55, .08), mat); head.scale.set(S, H, S); head.position.set(0, H * .62, S * .05); head.rotation.x = -0.35; g.add(head);
+      const snout = mesh(rbox(0.26, 0.28, 0.45, .08), mat); snout.scale.set(S, H, S); snout.position.set(0, H * .82, -S * .18); g.add(snout);
+      if (!white) g.rotation.y = Math.PI;
+    }
+    if (k === 'K') { const c1 = mesh(new THREE.BoxGeometry(S * .07, H * .2, S * .07), mat); c1.position.y = H * 1.1; g.add(c1); const c2 = mesh(new THREE.BoxGeometry(S * .2, H * .06, S * .07), mat); c2.position.y = H * 1.12; g.add(c2); }
+    if (k === 'Q') { const ball = mesh(new THREE.SphereGeometry(S * .07, 10, 8), mat); ball.position.y = H * 1.1; g.add(ball); }
+    if (k === 'B') { const ball = mesh(new THREE.SphereGeometry(S * .05, 10, 8), mat); ball.position.y = H * 1.07; g.add(ball); }
+    g.position.set((f - 3.5) * SQ, 0.637, (3.5 - r) * SQ);
+    if (tip) { g.rotation.z = Math.PI / 2; g.position.y += S * .4; }
+    chessRoot.add(g);
+  };
+  // an Italian-game middlegame: files 0..7 = a..h, ranks 0..7 = 1..8 (white at +z, toward the room)
+  [['R',0,0],['B',2,0],['Q',3,0],['R',5,0],['K',6,0],['P',0,1],['P',1,1],['P',2,2],['P',3,3],['P',4,3],['P',5,1],['P',6,1],['P',7,1],['N',5,2],['B',2,3],['N',2,2]]
+    .forEach(([k, f, r]) => piece(k, true, f, r));
+  [['R',0,7],['B',2,7],['Q',3,7],['K',4,7],['R',7,7],['P',0,6],['P',1,5],['P',2,6],['P',3,5],['P',4,4],['P',5,6],['P',6,6],['P',7,6],['N',5,5],['B',2,4],['N',3,6]]
+    .forEach(([k, f, r]) => piece(k, false, f, r));
+  // captured pieces beside the board
+  piece('N', false, 9.3, 2, 1); piece('P', true, 9.4, 5, 1);
+  const chessHit = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.75, 0.64), new THREE.MeshBasicMaterial({ visible: false }));
+  chessHit.position.y = 0.37; chessRoot.add(chessHit);
+  const chessGlow = new THREE.PointLight(0xffd9a0, 0.35, 1.6, 1.5); chessGlow.position.set(0.05, 1.05, 0.1); chessRoot.add(chessGlow);
+
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fontTexs.forEach(t => t.userData.redraw())).catch(() => {});
 
   /* ---------- lamp control + update ---------- */
@@ -575,6 +631,7 @@ export function buildScene(scene, renderer, projects = []) {
     magnifier: { group: mag },
     nameplate: { hit: [npBase, npPlate, npBack] },
     stack: { anchor: stackAnchor },
+    chess: { hit: [chessHit], group: chessRoot },
     deskPoint: new THREE.Vector3(0.0, 0.765, -1.12),
     update,
   };

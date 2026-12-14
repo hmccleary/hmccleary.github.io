@@ -25,7 +25,7 @@ export const PROFILE = {
   </tbody>
 </table>
 <h3>Finding your way around</h3>
-<p>Pull a drawer to bring a folder to the desk. Pages are read under the magnifying glass: move over the sheet to zoom in, or switch the glass off from the top bar. Video plays on the box TV beside the desk. Press Esc to step back, keys 1–4 open the drawers, and "All projects" in the top corner lists everything at once.</p>
+<p>Pull a drawer to bring a folder to the desk and open it. Video plays on the box TV beside the desk, and the chessboard in the corner leads to my chess opening trainer. Press Esc to step back, keys 1–4 open the drawers, and "All projects" in the top corner lists everything at once.</p>
 `
 };
 

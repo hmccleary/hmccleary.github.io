@@ -123,13 +123,14 @@ const hitList = [];
 W.drawers.forEach((d, i) => d.hit.forEach(m => { m.userData.hitInfo = { kind: 'drawer', i }; hitList.push(m); }));
 W.tv.hit.forEach(m => { m.userData.hitInfo = { kind: 'tv' }; hitList.push(m); });
 W.nameplate.hit.forEach(m => { m.userData.hitInfo = { kind: 'name' }; hitList.push(m); });
+if (W.chess) W.chess.hit.forEach(m => { m.userData.hitInfo = { kind: 'chess' }; hitList.push(m); });
 const drawerGoal = W.drawers.map(() => 0);
 const ray = new THREE.Raycaster();
 const ndc = new THREE.Vector2(-9, -9);
 let pointerIn = false, hover = null, lastClient = { x: 0, y: 0 };
 // portrait screens can't fit the whole office: drag sideways to look around
 let pan = 0, panGoal = 0, drag = null, dragged = false;
-const OV_HINT = () => portrait() ? 'Swipe to look around · tap a drawer, the TV or the nameplate' : 'Pull a drawer to open a project · the TV and nameplate work too';
+const OV_HINT = () => portrait() ? 'Swipe to look around · tap a drawer, the TV, the nameplate or the chessboard' : 'Pull a drawer to open a project · the TV, nameplate and chessboard work too';
 canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, p: panGoal }; dragged = false; });
 addEventListener('pointerup', () => { drag = null; });
 addEventListener('pointercancel', () => { drag = null; });
@@ -159,12 +160,22 @@ canvas.addEventListener('click', e => {
   setHover(null);
   if (h.kind === 'drawer') openProject(h.i);
   else if (h.kind === 'name') openProject(-2);
+  else if (h.kind === 'chess') goChess();
   else if (h.kind === 'tv') { const vi = PROJECTS.findIndex(p => p.video); if (vi >= 0) enterTV(vi, false); }
 });
 
+function goChess() {
+  try { sfx.click(); } catch (_) {}
+  const v = document.createElement('div');
+  v.style.cssText = 'position:fixed;inset:0;background:#07090d;opacity:0;transition:opacity .6s;z-index:50';
+  document.body.appendChild(v); requestAnimationFrame(() => { v.style.opacity = 1; });
+  setTimeout(() => { location.href = 'chess/'; }, 650);
+  setTimeout(() => v.remove(), 3000);
+}
 function tipFor(h) {
   if (h.kind === 'drawer') { const p = PROJECTS[h.i]; return p && p.tip ? p.tip : { title: p?.drawerLabel || 'Project', line: '' }; }
   if (h.kind === 'name') return { title: PROFILE.name, line: 'About me' };
+  if (h.kind === 'chess') return { title: 'Chess opening trainer', line: 'Click to sit down and play' };
   const p = PROJECTS.find(p => p.video);
   return p ? { title: p.video.title || 'Project video', line: 'Click to tune in' } : { title: 'Old TV', line: 'No signal' };
 }
@@ -400,7 +411,7 @@ $('#close').addEventListener('click', () => closeProject());
 /* ---------- reading glass ---------- */
 const lens = $('#lens'), lensIn = $('#lensIn'), lensBtn = $('#lensbtn');
 const ZOOM = 2.2;
-let lensOn = !coarse, lensPt = null;
+let lensOn = false, lensPt = null; // reading glass disabled by request
 function setLensBtn() { lensBtn.textContent = lensOn ? 'Reading glass on' : 'Reading glass off'; lensBtn.setAttribute('aria-pressed', lensOn); }
 setLensBtn();
 lensBtn.addEventListener('click', () => { lensOn = !lensOn; setLensBtn(); if (!lensOn) lensHide(); sfx.tick(); });
